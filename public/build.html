@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cymate Engine · Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mohave:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<style>
+:root{--f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);padding:0 16px 48px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;align-items:baseline;gap:12px;padding-block:18px 4px;flex-wrap:wrap}
+header.top h1{font-size:22px}
+header.top nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.me{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.me input{width:140px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0}
+.panel h2{font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.panel h3{font-size:15px;margin:14px 0 6px}
+.panel.off{opacity:1}.panel.off h2{color:var(--muted)}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;background:var(--sunk);border:1px solid var(--line);padding:7px 9px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.hint{font-size:12.5px;color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-body);text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;line-height:20px;padding:0 8px;background:var(--sunk);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.good{color:var(--good);border-color:var(--good)}.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.acc{color:var(--accent);border-color:var(--accent)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px}
+.steps span{border:1px solid var(--line);padding:2px 9px;font-size:12px;color:var(--muted)}
+.steps span.now{border-color:var(--accent);color:var(--ink)}.steps span.ok{color:var(--good);border-color:var(--good)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.stat{background:var(--sunk);padding:8px 10px}
+.stat b{display:block;font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:11.5px}
+.cost{border:1px solid var(--accent);padding:10px 12px;margin-top:10px;font-size:13px}
+.mail{border:1px solid var(--line);padding:10px;white-space:pre-wrap;font-size:13px;background:var(--sunk)}
+.sample{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.check.fail{color:var(--bad)}.check.warn{color:var(--warn)}.check.pass{color:var(--good)}.check.manual{color:var(--muted)}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:860px){.grid2,.grid3,.sample{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.me{margin-left:0}}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="/cymate.css"></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Build</h1>
+    <span class="me"><label for="who" style="margin:0">Your name</label><input type="text" id="who" placeholder="e.g. Ana" data-nolinks></span>
+  </header>
+  <section class="panel" id="gate" hidden>
+    <h2>Team password</h2>
+    <div class="row"><input type="password" id="gateKey" style="max-width:280px" aria-label="Team password"><button class="btn primary" id="gateGo">Open</button></div>
+  </section>
+  <p class="hint" id="top">Loading</p>
+
+  <section class="panel" id="p1"><h2>1. Lead list <span class="chip" id="c1"></span></h2><div id="b1"></div></section>
+  <section class="panel" id="p2"><h2>2. Each lead's emails <span class="chip" id="c2"></span></h2><div id="b2"></div></section>
+  <section class="panel" id="p3"><h2>3. Smartlead setup <span class="chip" id="c3"></span></h2><div id="b3"></div></section>
+</div>
+<script src="/session.js"></script>
+<script src="/links.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const fmt = n => (n ?? 0).toLocaleString("en-US");
+const slug = s => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+const words = v => v.split(",").map(s => s.trim()).filter(Boolean).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+$("who").value = ls.get("gtm:who"); $("who").onchange = () => ls.set("gtm:who", $("who").value.trim());
+const who = () => { const w = $("who").value.trim(); if (!w) { $("who").focus(); throw new Error("Write your name first (top right)."); } return w; };
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify(body) });
+  const js = await r.json().catch(() => ({}));
+  if (r.status === 401) { $("gate").hidden = false; throw new Error("Enter the team password."); }
+  if (!r.ok) throw new Error(js.error || "Server error " + r.status);
+  return js;
+}
+const jobs = body => api("/api/jobs", body);
+$("gateGo").onclick = () => { ls.set("gtm:key", $("gateKey").value); $("gate").hidden = true; load(); };
+
+let SID = new URLSearchParams(location.search).get("search");
+let S = null, J = { list: null, emails: null, setup: null };
+const running = {};
+
+async function load() {
+  if (!SID) { const ss = await window.gtmSession.ready; SID = ss?.search_id || null; }
+  if (!SID) {
+    ["p1", "p2", "p3"].forEach(id => $(id).hidden = true);
+    $("top").outerHTML = `<section class="panel"><h2>No lead list yet</h2><p class="hint">Exporting, each lead's emails and the Smartlead setup start from an approved lead search. Build the search first and send it for review.</p><a class="btn primary" href="/leads.html#new">Build the search</a> <a class="btn" href="/leads.html#list">Pick an approved search</a></section>`;
+    return;
+  }
+  try {
+    S = (await api("/api/leads", { action: "get", id: SID })).search;
+    const all = (await jobs({ action: "list", search_id: SID })).jobs;
+    for (const k of ["list", "emails", "setup"]) J[k] = all.find(j => j.kind === k) || null;
+  } catch (e) { $("top").innerHTML = `<span class="err">${esc(e.message)}</span>`; return; }
+  $("top").innerHTML = `<b>${esc(S.client)}</b> · <a href="/leads.html#${esc(S.id)}">${esc(S.campaign || S.id)}</a> · ${fmt(S.total)} match in AI Ark · search ${esc(S.status)}`;
+  render();
+  const target = { "#list": "p1", "#emails": "p2", "#setup": "p3" }[location.hash];
+  if (target) $(target).scrollIntoView({ block: "start" });
+  for (const k of ["list", "emails", "setup"]) if (J[k]?.status === "running") drive(k);
+}
+window.addEventListener("hashchange", () => { const t = { "#list": "p1", "#emails": "p2", "#setup": "p3" }[location.hash]; if (t) $(t).scrollIntoView({ block: "start" }); });
+
+/* keep stepping a running job while the page is open (on Vercel a cron also steps it every minute) */
+async function drive(k) {
+  if (running[k]) return; running[k] = true;
+  try {
+    while (J[k] && J[k].status === "running" && J[k].stage !== "waiting") {
+      const r = await jobs({ action: "step", id: J[k].id }).catch(e => ({ error: e.message }));
+      if (r.job) J[k] = r.job;
+      render();
+      if (r.error) { await sleep(8000); continue; }
+      await sleep(r.busy ? 4000 : (J[k].stage === "export_wait" ? 3000 : 800));
+    }
+  } finally { running[k] = false; render(); window.gtmSession.refresh(); }
+}
+async function act(k, d, extra = {}) {
+  try { J[k] = (await jobs({ action: "act", id: J[k].id, do: d, who: who(), ...extra })).job; render(); drive(k); }
+  catch (e) { alert(e.message); }
+}
+const chip = (el, j, extra) => {
+  const map = { running: ["acc", "Running"], done: ["good", "Done"], error: ["bad", "Stopped by an error"], stopped: ["warn", "Stopped"], blocked: ["bad", "Checklist fails"] };
+  let [c, t] = j ? (map[j.status] || ["", j.status]) : ["", extra || "Not started"];
+  if (j?.stage === "waiting" && j.status === "running") [c, t] = ["warn", "Waiting for you"];
+  $(el).className = "chip " + c; $(el).textContent = t;
+};
+const spendLine = sp => Object.keys(sp || {}).length ? "Spent: " + Object.entries(sp).map(([k, v]) => `${k} ${fmt(v)}`).join(" · ") : "";
+const errBox = (k, j) => j?.error ? `<p class="err">${esc(j.error)}</p><div class="row"><button class="btn primary sm" data-act="${k}:continue">Continue</button><span class="hint">Saved progress is kept; nothing is paid twice.</span></div>` : "";
+function wire() {
+  document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.act.split(":"); act(k, d); });
+}
+
+/* ---------- 1. list ---------- */
+const L_STEPS = [["export", "Export"], ["export_wait", "AI Ark working"], ["download", "Download"], ["dedupe", "Smartlead check"], ["clean", "Clean"], ["waterfall", "Find and verify"], ["done", "Done"]];
+function steps(list, stage) {
+  const i = list.findIndex(s => s[0] === stage);
+  return `<div class="steps">${list.map(([k, t], n) => `<span class="${n < i || stage === "done" ? "ok" : n === i ? "now" : ""}">${t}</span>`).join("")}</div>`;
+}
+function renderList() {
+  const j = J.list; chip("c1", j);
+  if (!j) {
+    const ok = ["approved", "pulled"].includes(S.status);
+    $("b1").innerHTML = !ok ? `<p class="hint">The search must be approved in Lead Search first.</p>` : `
+      <p class="hint">Exports the search from AI Ark, removes people already in ${esc(S.client)}'s Smartlead campaigns, cleans it, then finds missing emails (LeadMagic, then Icypeas) and verifies them (MillionVerifier, then BounceBan for catch-all). AI Ark exports 10,000 at a time, so a bigger list is exported in parts by company headcount, all at once, into the same list (up to 50,000).</p>
+      <div class="grid3">
+        <div><label for="ln">Contacts to export</label><input type="number" id="ln" min="1" max="${Math.min(S.total || 50000, 50000)}" value="${Math.min(S.n || S.total || 0, S.total || 50000, 50000)}"></div>
+        <div><label for="lmust">Titles must contain (optional, comma separated)</label><input type="text" id="lmust" data-nolinks placeholder="marketing, crm, digital"></div>
+        <div><label for="lnot">Drop titles with</label><input type="text" id="lnot" data-nolinks value="intern, assistant, student"></div>
+      </div>
+      <div class="grid2"><div><label for="lind">Drop industries with (optional)</label><input type="text" id="lind" data-nolinks placeholder="staffing, software"></div>
+        <div><label>Options</label><label class="row" style="margin:0;font-weight:400;color:var(--ink)"><input type="checkbox" id="lrisky"> Keep risky catch-all emails</label>
+        <label class="row" style="margin:0;font-weight:400;color:var(--ink)"><input type="checkbox" id="lmv"> Verify AI Ark's emails again (MillionVerifier)</label></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="lplan">Show the cost</button><span class="hint" id="lnote"></span></div>
+      <div id="lcost"></div>`;
+    if (!ok) return;
+    $("lplan").onclick = async () => {
+      $("lnote").innerHTML = +$("ln").value > 10000 ? `<span class="spin"></span> Counting each company-size range in AI Ark (0.5 credit each)` : "";
+      $("lcost").innerHTML = "";
+      try {
+        const p = (await jobs({ action: "plan", kind: "list", search_id: SID, n: +$("ln").value })).plan;
+        $("lnote").innerHTML = "";
+        const parts = p.slices ? `<table style="margin-top:8px"><tr><th>Part</th><th>Company size</th><th>In AI Ark</th><th>Exported</th></tr>${p.slices.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.label)}</td><td>${fmt(s.count)}</td><td>${fmt(s.n)}</td></tr>`).join("")}</table>` : "";
+        $("lcost").innerHTML = `<div class="cost">${p.slices ? `<b>${p.slices.length} exports</b> of 10,000 or fewer, one list. ` : ""}<b>Up to ${fmt(p.aiark_credits)} AI Ark credits</b> for the export. Then at most ${fmt(p.max.leadmagic)} LeadMagic, ${fmt(p.max.icypeas)} Icypeas, ${fmt(p.max.millionverifier)} MillionVerifier and about ${fmt(p.max.bounceban)} BounceBan credits, only for contacts that need them.<br>Expect about <b>${fmt(p.expected_deliverable)}</b> deliverable leads. <span class="hint">${esc(p.note)}</span>${parts}
+          <div class="row" style="margin-top:8px"><button class="btn primary" id="lgo">Start: export ${fmt(p.n)} contacts</button></div></div>`;
+        $("lgo").onclick = async () => {
+          try {
+            J.list = (await jobs({ action: "create", kind: "list", search_id: SID, n: p.n, who: who(), confirm: true,
+              title_must: words($("lmust").value) || null, title_not: words($("lnot").value) || null, industry_not: words($("lind").value) || null,
+              keep_risky: $("lrisky").checked, mv_all: $("lmv").checked })).job;
+            render(); drive("list");
+          } catch (e) { $("lnote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+        };
+      } catch (e) { $("lnote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+    return;
+  }
+  const c = j.counts || {}, sm = j.summary;
+  const P = j.parts || [], many = P.length > 1;
+  const nDone = P.filter(p => p.done).length, nReady = P.filter(p => p.ready && !p.done).length;
+  const partTxt = many && ["export", "export_wait", "download"].includes(j.stage) ? `${nDone} of ${P.length} exports downloaded${nReady ? `, ${nReady} downloading` : ""}, the rest being prepared by AI Ark (all at once). ` : "";
+  const prep = P.find(p => !p.done && !p.ready);
+  const work = partTxt + (j.stage === "export_wait" && !many ? `AI Ark is preparing the export (${esc(prep?.state || j.export_state || "queued")}). This can take a few minutes.`
+    : j.stage === "export_wait" ? "This can take a few minutes; big exports take AI Ark longest."
+    : j.stage === "download" ? `Downloaded ${fmt(j.downloaded)} contacts.`
+    : j.stage === "dedupe" ? "Reading the client's Smartlead campaigns." : j.stage === "waterfall" ? `Finding and verifying: ${fmt(sm?.working)} left.` : "");
+  $("b1").innerHTML = steps(L_STEPS, j.stage) +
+    `${j.status === "running" ? `<p class="hint"><span class="spin"></span> ${esc(work)} You can leave this page; it keeps going once deployed.</p>` : ""}
+    <div class="stats"><div class="stat"><b>${fmt(j.downloaded)}</b><span>exported from AI Ark</span></div>
+      <div class="stat"><b>${fmt(sm?.ready ?? c.ready)}</b><span>deliverable leads</span></div>
+      <div class="stat"><b>${fmt(sm?.working)}</b><span>still finding or verifying</span></div>
+      <div class="stat"><b>${fmt(j.contacted)}</b><span>emails already in Smartlead</span></div></div>
+    <p class="hint">${esc(spendLine(j.spend))}${(j.notes || []).length ? " · " + j.notes.map(esc).join(" · ") : ""}</p>
+    ${sm?.drops && Object.keys(sm.drops).length ? `<table><tr><th>Removed</th><th>Contacts</th></tr>${Object.entries(sm.drops).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${fmt(v)}</td></tr>`).join("")}</table>` : ""}
+    ${errBox("list", j)}
+    ${j.stage === "done" && !J.emails ? window.gtmNext("Write the copy", `Write Short A, Short B and Medium in Copy Studio and get the client's approval. Then come back here to write each lead's emails (section 2).`,
+        { href: `/copy.html?client=${encodeURIComponent(S.client)}&search=${encodeURIComponent(S.id)}`, label: "Open Copy" }, { href: "#emails", label: "The copy is approved: write each lead's emails" }) : ""}
+    <div class="row" style="margin-top:10px">${j.stage === "done" ? `<button class="btn sm" id="csvR">Download the leads (CSV, optional)</button><button class="btn sm" id="csvD">Download what was removed</button>` : ""}
+      ${j.status === "running" ? `<button class="btn sm" data-act="list:stop">Stop</button>` : ""}${j.status === "stopped" ? `<button class="btn sm" data-act="list:continue">Continue</button>` : ""}</div>`;
+  if ($("csvR")) { $("csvR").onclick = () => dl("ready"); $("csvD").onclick = () => dl("dropped"); }
+}
+async function dl(rows) {
+  try {
+    const r = await jobs({ action: "csv", id: J.list.id, rows });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([r.csv], { type: "text/csv" })); a.download = r.name; a.click();
+  } catch (e) { alert(e.message); }
+}
+
+/* ---------- 2. emails ---------- */
+function renderEmails() {
+  const j = J.emails; chip("c2", j, J.list?.status === "done" ? "Not started" : "After the list");
+  if (!j) {
+    if (J.list?.status !== "done") { $("b2").innerHTML = `<p class="hint">When the list is done, each lead gets the approved copy from <a href="/copy.html">Copy Studio</a>.</p>`; return; }
+    $("b2").innerHTML = `
+      <p class="hint">Uses ${esc(S.client)}'s current copy in <a href="/copy.html">Copy Studio</a> (Short A, Short B, Medium and the follow ups). The copy is static: each lead gets the same words with {{first_name}}, {{company_name}}, {{title}} and {{city}} filled in. It fills 5 leads first so you can read them, then the rest after you approve. No credits.</p>
+      <label>Which Email 1 each lead gets (ONE Email 1 either way, then the follow ups)</label>
+      <label class="row" style="margin:0;font-weight:400;color:var(--ink)"><input type="radio" name="em" value="rotate" checked> One per lead, taking turns: lead 1 gets Short A, lead 2 Short B, lead 3 Medium… (recommended: a clean A/B/C test)</label>
+      <label class="row" style="margin:0;font-weight:400;color:var(--ink)"><input type="radio" name="em" value="all"> All three per lead, and Smartlead picks which one each lead gets (two of every three are never sent)</label>
+      <label for="eappr">Who approved this copy on the client's side, and where</label><input type="text" id="eappr" data-nolinks placeholder="e.g. Aria, by email on Nov 23">
+      <div class="row" style="margin-top:12px"><button class="btn" id="eplan">Check it</button><span class="hint" id="enote"></span></div><div id="ecost"></div>`;
+    $("eplan").onclick = async () => {
+      const mode = document.querySelector("[name=em]:checked").value;
+      try {
+        const r = await jobs({ action: "plan", kind: "emails", list_job_id: J.list.id, mode });
+        const p = r.plan;
+        $("ecost").innerHTML = `<div class="cost">${fmt(p.emails)} emails for ${fmt(p.leads)} leads (${r.variants.map(esc).join(", ")}): <b>no credits</b>, ready in seconds.
+          <div class="row" style="margin-top:8px"><button class="btn primary" id="ego">Start with 5 sample leads</button></div></div>`;
+        $("ego").onclick = async () => {
+          try {
+            J.emails = (await jobs({ action: "create", kind: "emails", list_job_id: J.list.id, mode, who: who(), confirm: true, client_approved_by: $("eappr").value.trim() })).job;
+            render(); drive("emails");
+          } catch (e) { $("enote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+        };
+      } catch (e) { $("enote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+    return;
+  }
+  const c = j.counts || {}, total = (c.done || 0) + (c.todo || 0) + (c.failed || 0);
+  const sample = (j.sample || []).slice(0, 5).map(r => `<h3>${esc(r.first)} ${esc(r.last)} · ${esc(r.title)} at ${esc(r.company)}</h3><div class="sample">${Object.entries(r.emails).map(([v, e]) =>
+    `<div><span class="chip">${esc(v)}</span>${e.error ? `<p class="err">${esc(e.error)}</p>` : `<div class="mail"><b>${esc(e.subject)}</b>\n\n${esc(e.body)}</div>${(e.flags || []).length ? `<p class="hint">${e.flags.map(esc).join(" · ")}</p>` : ""}`}</div>`).join("")}</div>`).join("");
+  $("b2").innerHTML = `
+    <div class="stats"><div class="stat"><b>${fmt(c.done)}</b><span>leads with their emails</span></div><div class="stat"><b>${fmt(c.todo)}</b><span>to write</span></div>
+      <div class="stat"><b>${fmt(c.failed)}</b><span>failed (retry)</span></div><div class="stat"><b>${fmt(total)}</b><span>leads</span></div></div>
+    <p class="hint">${j.status === "running" && j.stage !== "waiting" ? `<span class="spin"></span> Filling in. ` : ""}${esc(spendLine(j.spend))} · ${j.mode === "all" ? "all three per lead" : "one per lead"} · client approval: ${esc(j.client_approved_by)}</p>
+    ${errBox("emails", j)}
+    ${j.stage === "waiting" ? `<div class="cost">Read the sample below. If it's right, approve it and the rest are filled in. If not, change the copy in Copy Studio and start again.
+      <div class="row" style="margin-top:8px"><button class="btn primary" data-act="emails:approve_sample">Approve the sample, write the rest</button><button class="btn" data-act="emails:stop">Stop</button></div></div>` : ""}
+    ${c.failed && j.stage === "done" ? `<div class="row"><button class="btn sm" data-act="emails:retry_failed">Retry the ${fmt(c.failed)} failed</button></div>` : ""}
+    ${j.stage === "done" && !J.setup ? window.gtmNext("Set up the Smartlead campaign", "Plan it first: nothing is created until you've checked the plan and pressed Build.", { href: "#setup", label: "Go to Smartlead setup" }) : ""}
+    ${sample ? `<h3>Sample</h3>${sample}` : ""}`;
+}
+
+/* ---------- 3. setup ---------- */
+function nameSuggest() {
+  const m = new Date().toLocaleString("en-US", { month: "short" }).toLowerCase();
+  return `ColdOutreach_${(S.campaign || "campaign").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40)}_aiark_${m}`;
+}
+async function renderSetup() {
+  const j = J.setup; chip("c3", j, J.emails?.status === "done" ? "Not started" : "After the emails");
+  if (!j) {
+    if (J.emails?.status !== "done") { $("b3").innerHTML = `<p class="hint">When every lead has its emails, this builds the Smartlead campaign and its goal subsequence to the SOP, uploads the leads and leaves it as a draft.</p>`; return; }
+    if ($("sname")) return;  // keep what the CSM is typing
+    let saved = {};
+    try { const d = await api("/api/docs", { action: "get", path: "setup/" + slug(S.client) }); if (d.exists) saved = d.data; } catch {}
+    const sig = saved.signature || {}, sch = saved.schedule || {};
+    $("b3").innerHTML = `
+      <div class="grid2"><div><label for="stype">Campaign type (reply agent)</label><select id="stype">${["ColdOutreach", "Podcast", "Signups", "Form", "Partnership", "Webinar", "Referral"].map(t => `<option ${t === (saved.type || "ColdOutreach") ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div><label for="sname">Campaign name</label><input type="text" id="sname" data-nolinks value="${esc(nameSuggest())}"></div></div>
+      <p class="hint" id="signote">${sig.note ? esc(sig.note) : (sig.titles?.length ? "" : `<span class="spin"></span> Reading the sender's title and the website from the client context (Campaign Setup SOP)…`)}</p>
+      <div class="grid3"><div><label for="sclose">Sign-off (comma separated)</label><input type="text" id="sclose" data-nolinks value="${esc((sig.closers || ["Appreciate it", "Best", "Regards", "Cheers", "Thanks", "Take care"]).join(", "))}"></div>
+        <div><label for="stitle">Sender title</label><input type="text" id="stitle" data-nolinks value="${esc((sig.titles || []).join(", "))}" placeholder="e.g. Partnerships"></div>
+        <div><label for="ssite">Client website</label><input type="text" id="ssite" data-nolinks value="${esc(sig.website || "")}" placeholder="blooio.com"></div></div>
+      <div class="grid2"><div><label for="stag">Mailboxes: the Smartlead tag</label><input type="text" id="stag" data-nolinks value="${esc(saved.mailboxes?.tag || "Main Batch")}" placeholder="Main Batch"></div>
+        <div><label for="smb">Or copy the mailboxes of a live campaign (id, overrides the tag)</label><input type="text" id="smb" data-nolinks value="${esc(saved.mailboxes?.source_campaign_id || "")}" placeholder="optional"></div></div>
+      <div class="grid3"><div class="hint" style="align-self:end">Only connected mailboxes with the tag are used.</div>
+        <div><label for="ssub">Goal subsequence to copy (id)</label><input type="text" id="ssub" data-nolinks value="${esc(saved.subsequence?.source_campaign_id || "")}" placeholder="empty: the newest one is found"></div>
+        <div><label for="ssrc">Source tag</label><input type="text" id="ssrc" data-nolinks value="aiark_${esc(slug(S.campaign || "list").replace(/-/g, "_"))}"></div></div>
+      <div class="grid3"><div><label for="sdate">Start date</label><input type="date" id="sdate"></div>
+        <div><label for="sday">New leads per day (444 or more)</label><input type="number" id="sday" min="444" value="${sch.max_new_leads_per_day || 444}"></div>
+        <div><label for="send">Stop sending at</label><select id="send">${["15:00", "16:00", "17:00", "18:00"].map(h => `<option ${h === (sch.end_hour || "16:00") ? "selected" : ""}>${h}</option>`).join("")}</select></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="splan">Plan the campaign (creates nothing)</button><span class="hint" id="snote"></span></div>`;
+    if (!(sig.titles?.length && sig.website)) {  // fill the signature from the client context, as the SOP says
+      jobs({ action: "signature", client: S.client }).then(r => {
+        const g = r.signature || {};
+        if (!$("stitle").value.trim() && g.titles?.length) $("stitle").value = g.titles.join(", ");
+        if (!$("ssite").value.trim() && g.website) $("ssite").value = g.website;
+        $("signote").textContent = g.note || "";
+      }).catch(e => { $("signote").textContent = e.message; });
+    }
+    $("splan").onclick = async () => {
+      try {
+        J.setup = (await jobs({ action: "create", kind: "setup", email_job_id: J.emails.id, who: who(), confirm: true, spec: specFromForm() })).job;
+        render(); drive("setup");
+      } catch (e) { $("snote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+    return;
+  }
+  const list = (j.checks || []).map(c => `<tr><td class="check ${c.status}">${{ pass: "✓", fail: "✗ FAIL", warn: "! check", manual: "☐ by hand" }[c.status]}</td><td>${esc(c.check)}${c.detail ? `<span class="hint"> · ${esc(c.detail)}</span>` : ""}</td></tr>`).join("");
+  const prev = (j.preview || []).map(p => `<div><span class="chip">Step ${p.step}${esc(p.variant)}</span> <b>${esc(p.subject || "(same thread)")}</b><div class="mail">${esc(p.body)}</div></div>`).join("");
+  const lead = j.preview_lead ? `<h3>First lead's fields</h3><table>${Object.entries(j.preview_lead.fields).map(([k, v]) => `<tr><td>${esc(k)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}</table>` : "";
+  const removed = Object.entries(j.leads_removed || {}).map(([k, v]) => `${esc(k)} ${fmt(v)}`).join(", ");
+  const done = j.stage === "done";
+  $("b3").innerHTML = steps([["plan", "Plan"], ["waiting", "Your OK"], ["build", "Build"], ["qa", "Checklist"], ["done", "Draft ready"]], j.stage) + `
+    ${j.status === "running" && j.stage !== "waiting" ? `<p class="hint"><span class="spin"></span> Working in Smartlead. Batches done: ${fmt((j.batches || []).length)}.</p>` : ""}
+    <p><b>${esc(j.spec?.name)}</b> · ${fmt(j.leads_ready)} leads ready${removed ? ` (removed: ${removed})` : ""} · subsequence copied from ${esc(j.spec?.subsequence?.source_name || j.spec?.subsequence?.source_campaign_id || "none")}${j.mailbox_note ? ` · ${esc(j.mailbox_note)}` : ""}</p>
+    ${done ? window.gtmNext("Finish by hand, then start it in Smartlead", "Do the steps marked \"by hand\" in the checklist below (blocklist, OOO toggle, reply-agent webhook, a test email, the peer review ticket). Starting the campaign is your call, in Smartlead.",
+        { href: `https://app.smartlead.ai/app/email-campaign/${j.campaign_id}/analytics`, label: "Open the draft in Smartlead" }) : ""}
+    ${done ? `<div class="row" style="margin:6px 0"><button class="btn sm" data-act="setup:update_followups">Update the follow-ups in this draft with today's rules</button><span class="hint">Same campaign, step 1 untouched, never started.</span></div>` : ""}
+    ${done ? `<div class="cost">Draft built: <a href="https://app.smartlead.ai/app/email-campaign/${esc(j.campaign_id)}/analytics" target="_blank" rel="noopener">campaign ${esc(j.campaign_id)}</a>, subsequence ${esc(j.subsequence_id)}. Status in Smartlead: ${esc(j.status_in_smartlead)}. Upload: ${esc(JSON.stringify(j.upload_totals || {}))}.<br>It is <b>not started</b>. Do the steps marked "by hand" below, then start it in Smartlead.</div>` : ""}
+    ${errBox("setup", j)}
+    ${j.status === "error" ? `<div class="row" style="margin-top:6px"><button class="btn" id="sreplan">Change the settings and plan again</button></div>` : ""}
+    ${j.stage === "waiting" ? `<div class="cost">${j.status === "blocked" ? `<b class="err">The checklist has failures.</b> Fix them, then plan again.` : "Check the plan, the emails and the first lead below."}
+      <div class="row" style="margin-top:8px">${j.status !== "blocked" ? `<button class="btn primary" data-act="setup:build">Build in Smartlead as a draft</button>` : ""}<button class="btn" id="sreplan">Change and plan again</button></div></div>` : ""}
+    ${list ? `<h3>SOP checklist</h3><table>${list}</table>` : ""}
+    ${prev ? `<h3>The sequence</h3><div style="display:flex;flex-direction:column;gap:8px">${prev}</div>` : ""}${lead}`;
+  if ($("sreplan")) $("sreplan").onclick = () => { J.setup = null; $("b3").innerHTML = ""; renderSetup(); };
+}
+function specFromForm() {
+  const v = id => $(id).value.trim(), list = id => v(id).split(",").map(s => s.trim()).filter(Boolean);
+  return { type: v("stype"), name: v("sname"), source: v("ssrc"),
+    signature: { closers: list("sclose"), titles: list("stitle"), website: v("ssite") },
+    mailboxes: +v("smb") ? { source_campaign_id: +v("smb") } : { tag: v("stag") || "Main Batch" }, subsequence: v("ssub") ? { mode: "clone", source_campaign_id: +v("ssub") } : { mode: "clone" },
+    schedule: { start_date: v("sdate") || null, max_new_leads_per_day: +v("sday") || 444, end_hour: v("send") } };
+}
+
+/* Only what this session picked, in order: the list, then each lead's emails (copy or setup), then Smartlead setup
+   (setup only), each shown once the step before it is done. */
+function render() {
+  const ss = window.gtmSession?.current, keys = ss ? ss.steps.map(x => x.key) : null;
+  const listDone = J.list?.status === "done", emailsDone = J.emails?.status === "done";
+  const wantEmails = !keys || keys.includes("copy") || keys.includes("setup"), wantSetup = !keys || keys.includes("setup");
+  $("p2").hidden = !wantEmails || (!listDone && !J.emails);
+  $("p3").hidden = !wantSetup || (!emailsDone && !J.setup);
+  window.gtmRoadmap(listDone ? "done" : "export", { companies: S?.spec?.signal_job ? "done" : "skip",
+    now: !listDone ? (J.list ? "Exporting from AI Ark and verifying the emails. You can leave this page: it keeps going." : "Press Build below: the cost is shown before anything is paid.")
+      : wantEmails ? `The list is ready. Next: ${keys && !keys.includes("copy") && !keys.includes("setup") ? "done" : "each lead's emails (below), once the client approved the copy"}${wantSetup ? ", then the Smartlead setup" : ""}.`
+      : "The list is ready and saved in the app." });
+  renderList(); renderEmails(); renderSetup(); wire();
+}
+document.addEventListener("gtm:session", () => { if (S) render(); });
+load();
+})();
+</script>
+</body></html>

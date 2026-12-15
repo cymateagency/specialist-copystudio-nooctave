@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.vercel
+.env*
+.data/
+.venv/
+dist/
+runs/

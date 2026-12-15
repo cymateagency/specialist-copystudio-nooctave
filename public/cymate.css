@@ -1,0 +1,40 @@
+/* Cymate brand layer, from cymate.io: black, Cymate orange, Satoshi + Mohave, square corners.
+   Loaded after each page's own <style>, so it only swaps tokens and shapes; page layout stays in the page.
+   :root:root:root outranks the pages' light/dark token blocks: the brand is dark in both schemes. */
+:root:root:root{
+  --bg:#000000; --panel:#0B0B0B; --sunk:#151515; --ink:#EEEEEE; --muted:#A4A4A4; --line:#2E2E2E;
+  --accent:#FD5E02; --accent-ink:#000000; --accent-soft:#2A1405;
+  --good:#6CC793; --good-soft:#132A1D; --warn:#E0AE57; --warn-soft:#2E2414; --bad:#FF8A73; --bad-soft:#341712;
+  --f-display:"Mohave","Satoshi",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Satoshi",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:0px;
+  color-scheme:dark;
+}
+::selection{background:var(--accent);color:var(--accent-ink)}
+body{letter-spacing:-.005em}
+
+/* headings: page titles in Satoshi bold like the cymate.io hero; section titles in Mohave caps */
+h1,header h1,header.top h1{font-family:"Satoshi",ui-sans-serif,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+h2,h3{font-family:var(--f-display);font-weight:600;text-transform:uppercase;letter-spacing:.01em}
+.panel h2,.job h2{font-size:18px}
+.tag{color:var(--accent)}
+
+/* square, like the site */
+.panel,.job,.btn,.steps span,.stat,.banner,.mail,.opt,.test,.vbtn,.step,.chip,pre,pre.payload,pre.brief,.note,
+input[type=text],input[type=number],input[type=password],select,textarea{border-radius:0 !important}
+
+/* buttons: orange blocks with black text, as on "Run a Trial" */
+.btn{font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#FF7424;border-color:#FF7424}
+.btn:not(.primary){color:var(--ink);text-decoration:none}
+.btn:not(.primary):hover{border-color:var(--accent);color:var(--ink)}
+
+/* the "not on this site yet" card: dimmed by colour, not opacity, so its text stays readable */
+.job.off{opacity:1}
+.job.off h2{color:var(--muted)}
+
+/* hover and focus in orange */
+a.job:hover,.item:hover b{border-color:var(--accent)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+:focus-visible{outline-color:var(--accent)}

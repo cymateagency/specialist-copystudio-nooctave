@@ -1,0 +1,52 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/tool.py": {
+      "includeFiles": "{lib/**,stages/**,config.json}",
+      "maxDuration": 300
+    },
+    "api/claude.py": {
+      "includeFiles": "lib/**",
+      "maxDuration": 300
+    },
+    "api/gdoc.py": {
+      "includeFiles": "lib/**",
+      "maxDuration": 60
+    },
+    "api/leads.py": {
+      "includeFiles": "{lib/**,stages/2-lead-list/**,config.json}",
+      "maxDuration": 300
+    },
+    "api/docs.py": {
+      "includeFiles": "lib/**",
+      "maxDuration": 30
+    },
+    "api/read.py": {
+      "includeFiles": "{lib/**,stages/**,config.json}",
+      "maxDuration": 120
+    },
+    "api/jobs.py": {
+      "includeFiles": "{lib/**,stages/**,config.json}",
+      "maxDuration": 300
+    },
+    "api/sessions.py": {
+      "includeFiles": "{lib/**,stages/**,config.json}",
+      "maxDuration": 30
+    },
+    "api/research.py": {
+      "includeFiles": "{lib/**,agents/**,stages/2-lead-list/**,config.json}",
+      "maxDuration": 300
+    },
+    "api/clients.py": {
+      "includeFiles": "{lib/**,config.json}",
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/jobs?cron=1",
+      "schedule": "* * * * *"
+    }
+  ]
+}

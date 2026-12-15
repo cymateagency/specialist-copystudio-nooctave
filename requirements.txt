@@ -1,0 +1,5 @@
+anthropic>=0.70
+google-auth>=2.30
+requests>=2.31
+psycopg[binary]>=3.2
+pypdf>=5

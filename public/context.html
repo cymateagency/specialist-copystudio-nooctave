@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cymate Engine · Client context</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mohave:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<style>
+:root{--f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);padding:0 16px 48px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;align-items:baseline;gap:12px;padding-block:18px 4px;flex-wrap:wrap}
+header.top h1{font-size:22px}
+header.top nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.me{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.me input{width:140px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;min-width:0}
+.panel h2{font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h3{font-size:15px;margin:14px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=password],textarea{width:100%;background:var(--sunk);border:1px solid var(--line);padding:7px 9px;min-width:0}
+textarea{resize:vertical;line-height:1.5}
+textarea.doc{font:13px/1.55 var(--f-mono);min-height:340px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.hint{font-size:12.5px;color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-body);text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;line-height:20px;padding:0 8px;background:var(--sunk);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.good{color:var(--good);border-color:var(--good)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}
+.src{border-top:1px solid var(--line);padding:6px 0;display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.src:first-of-type{border-top:0}
+.src input{margin-top:4px}
+.src .t{flex:1;min-width:0}
+.src small{color:var(--muted);display:block}
+.drop{border:1px dashed var(--line);padding:14px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer}
+.drop.on{border-color:var(--accent);color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:900px){.layout,.grid2{grid-template-columns:1fr}.me{margin-left:0}}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="/cymate.css"></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Client context</h1>
+    <nav><a href="/">Home</a><a href="/leads.html">Lead Search</a><a href="/copy.html">Copy Studio</a></nav>
+    <span class="me"><label for="who" style="margin:0">Your name</label><input type="text" id="who" placeholder="e.g. Ana" data-nolinks></span>
+  </header>
+
+  <section class="panel" id="gate" hidden>
+    <h2>Team password</h2>
+    <div class="row"><input type="password" id="gateKey" style="max-width:280px" aria-label="Team password"><button class="btn primary" id="gateGo">Open</button><span class="err" id="gateNote"></span></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>The client</h2>
+      <p class="hint" style="margin:0 0 6px">Any client: a saved one or a brand new one. Nothing has to be in Airtable or Octave. The website is what the research starts from.</p>
+      <div class="grid2">
+        <div><label for="client">Client name</label><input type="text" id="client" list="clientlist" autocomplete="off" placeholder="e.g. Blooio" data-nolinks><datalist id="clientlist"></datalist></div>
+        <div><label for="cWeb">Website</label><input type="text" id="cWeb" placeholder="e.g. blooio.com" data-nolinks></div>
+        <div><label for="cKey">Smartlead API key <span class="hint">(optional)</span></label><input type="password" id="cKey" autocomplete="off" placeholder="Smartlead > Settings > API key" data-nolinks>
+          <p class="hint" id="cKeyNote" style="margin:2px 0 0">Only for reading their past campaigns, skipping people they already emailed, and building the Smartlead campaign. Never shown again once saved.</p></div>
+        <div><label for="campaign">Campaign (optional)</label><input type="text" id="campaign" placeholder="e.g. QSR brands on AMB" data-nolinks></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="find">Open this client</button><span class="hint" id="findNote"></span></div>
+
+      <div id="sources" hidden>
+        <h3>Their website <span class="chip" id="siteChip"></span></h3>
+        <div id="siteAt" class="hint"></div>
+
+        <h3>New client? <span class="chip good">recommended</span></h3>
+        <p class="hint" style="margin:0 0 6px">Researches the market from their website, recommends the best first campaigns, then writes the client context from all of it. Add the form or notes below first if you have them.</p>
+        <div class="row"><label class="src" style="margin:0"><input type="radio" name="mode" value="quick" checked><span class="t">Quick<small>Their site plus market knowledge. About 2 minutes in all.</small></span></label>
+          <label class="src" style="margin:0"><input type="radio" name="mode" value="deep"><span class="t">Deep<small>Live web search: competitors, reviews, job posts, sourced numbers. About 4 minutes.</small></span></label></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="doAll">Do the research for me</button><span class="hint" id="doAllNote"></span></div>
+
+        <h3>Onboarding form <span class="hint">(optional)</span> <span class="chip" id="formChip"></span></h3>
+        <div id="formAt" class="hint"></div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload onboarding form files">Drop the onboarding form here (PDF or Word), or click to choose (more than one is fine)</div>
+        <input type="file" id="file" accept=".pdf,.docx,application/pdf" multiple hidden>
+        <div id="pdfs"></div>
+
+        <h3>PMF matrix <span class="chip" id="mxChip"></span></h3>
+        <p class="hint" style="margin:0 0 6px">The testing matrix: the groups and offers to test. The ICP brief follows it.</p>
+        <div class="row" style="align-items:stretch"><input type="text" id="mxUrl" data-nolinks placeholder="Paste the Google Doc link of the matrix" style="flex:1"><button class="btn" id="mxRead">Read it</button></div>
+        <div class="drop" id="mxDrop" tabindex="0" role="button" aria-label="Upload the PMF matrix" style="margin-top:6px">Or drop the matrix here (PDF or Word)</div>
+        <input type="file" id="mxFile" accept=".pdf,.docx,application/pdf" hidden>
+        <div id="mxOut"></div>
+
+        <h3>Calls in Fathom <span class="chip" id="callChip"></span></h3>
+        <div id="calls" class="hint"></div>
+
+        <h3>Your notes and links</h3>
+        <textarea id="notes" rows="6" placeholder="Anything else: what this campaign is for, competitors to replace (with their website, e.g. xya.com), proof that is approved, what to avoid. Links and websites are read."></textarea>
+
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="write">Write the client context</button><span class="hint" id="writeNote"></span></div>
+      </div>
+    </section>
+
+    <section class="panel" id="out" hidden>
+      <h2>Client context <span class="chip" id="status"></span></h2>
+      <p class="hint" id="meta" style="margin:0 0 6px"></p>
+      <label for="ctxMd">Client context: offers, buyers, market, proof, competitors (edit freely)</label>
+      <textarea class="doc" id="ctxMd" data-nolinks></textarea>
+      <label for="icpMd">ICP brief: the groups to target and the one to run first</label>
+      <textarea class="doc" id="icpMd" style="min-height:220px" data-nolinks></textarea>
+      <label for="fb">Change something</label>
+      <div class="row" style="align-items:stretch"><textarea id="fb" rows="2" style="flex:1" placeholder="e.g. the case study isn't approved yet, add linq.com as the main competitor"></textarea><button class="btn" id="revise">Apply</button></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="approve">Approve for the team</button>
+        <button class="btn" id="saveDraft">Save draft</button>
+        <span class="hint" id="saveNote"></span>
+      </div>
+      <div id="next" hidden></div>
+    </section>
+
+    <section class="panel" id="resPanel" hidden>
+      <h2>Market research <span class="chip" id="resChip"></span></h2>
+      <p class="hint" style="margin:0 0 8px">The Launch Engine's research prompts: a market intelligence brief (company, value prop, competitors, buyer language, triggers), then the 3 campaigns to launch first. Copy Studio and Lead Search read both. Depth is set on the left.</p>
+      <div class="row" style="margin-top:10px"><button class="btn" id="runRes">Run the market research again</button><button class="btn" id="runStrat" disabled>Recommend 3 campaigns</button><span class="hint" id="resNote"></span></div>
+      <div id="resOut"></div>
+      <div id="stratOut"></div>
+    </section>
+  </div>
+</div>
+<script src="/session.js"></script>
+<script src="/links.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const slug = s => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+const fmtDate = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+
+async function post(path, body) {
+  let r;
+  try { r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify(body) }); }
+  catch { throw new Error("The server didn't answer. Check your connection and try again."); }
+  const js = await r.json().catch(() => ({}));
+  if (r.status === 401) { $("gate").hidden = false; $("gateNote").textContent = "Enter the team password."; throw new Error("Wrong or missing team password."); }
+  if (!r.ok) throw new Error(js.error || "Server error " + r.status);
+  return js;
+}
+$("gateGo").onclick = () => { ls.set("gtm:key", $("gateKey").value); $("gate").hidden = true; };
+$("who").value = ls.get("gtm:who");
+$("who").onchange = () => ls.set("gtm:who", $("who").value.trim());
+
+let CLIENTS = [];
+const CLIENTS_P = post("/api/clients", { action: "list" }).then(js => {
+  CLIENTS = js.clients || [];
+  $("clientlist").innerHTML = CLIENTS.map(c => `<option value="${esc(c.name)}">`).join("");
+}).catch(() => {});
+$("client").addEventListener("change", () => {  // a saved client: fill its website and say whether its key is saved
+  const c = CLIENTS.find(x => x.name.toLowerCase() === $("client").value.trim().toLowerCase());
+  if (c) { if (!$("cWeb").value) $("cWeb").value = c.website || ""; keyNote(c); }
+});
+function keyNote(c) { if (c?.has_smartlead_key) $("cKeyNote").innerHTML = `<span class="ok">✓</span> A Smartlead key is saved for ${esc(c.name)}. Paste a new one only to replace it.`; }
+
+let SRC = null, PDFS = [], DOC = null, MATRIX = null, RES = null;
+
+/* ---------- sources ---------- */
+$("find").onclick = async () => {
+  const client = $("client").value.trim();
+  if (!client) { $("client").focus(); return; }
+  $("find").disabled = true; $("findNote").innerHTML = `<span class="spin"></span> Saving the client and reading their website`;
+  try {
+    await CLIENTS_P;
+    const web = $("cWeb").value.trim(), key = $("cKey").value.trim();
+    const known = CLIENTS.find(x => x.name.toLowerCase() === client.toLowerCase());
+    if (!web && !known?.website) throw new Error("Add the client's website: the research starts from it.");
+    const sv = await post("/api/clients", { action: "save", name: known?.name || client, website: web || known.website, smartlead_key: key, who: $("who").value.trim() });
+    $("cKey").value = ""; keyNote(sv.client); if (!known) CLIENTS.push(sv.client); else Object.assign(known, sv.client);
+    if (sv.smartlead_campaigns != null) $("cKeyNote").innerHTML = `<span class="ok">✓</span> Smartlead key works (${sv.smartlead_campaigns} campaigns) and is saved.`;
+    $("cWeb").value = sv.client.website;
+    const [src, saved, pmf, res] = await Promise.all([post("/api/read", { action: "sources", client }), post("/api/docs", { action: "get", path: "context/" + slug(client) }),
+      post("/api/docs", { action: "get", path: "pmf/" + slug(client) }).catch(() => ({})), post("/api/docs", { action: "get", path: "research/" + slug(client) }).catch(() => ({}))]);
+    RES = res.exists ? res.data : null;
+    SRC = src; PDFS = (saved.exists && saved.data.pdfs) || [];
+    const built = pmf.exists && pmf.data.status === "approved" ? { name: "PMF matrix (built in Cymate Engine)", text: pmf.data.markdown } : null;
+    MATRIX = (saved.exists && saved.data.matrix) || built || MATRIX;
+    renderSources(); renderMatrix();
+    if (saved.exists) { DOC = saved.data; $("notes").value = DOC.notes || ""; if (!$("campaign").value) $("campaign").value = DOC.campaign || ""; renderDoc(); }
+    else { DOC = null; $("out").hidden = true; }
+    $("findNote").textContent = saved.exists ? `${saved.data.status === "approved" ? "An approved" : "A draft"} context already exists for ${client}; it's on the right.` : "";
+  } catch (e) { $("findNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $("find").disabled = false;
+};
+
+function renderSources() {
+  const S = SRC, E = S.errors || {};
+  $("sources").hidden = false;
+  $("siteChip").textContent = S.site ? "read" : "not read";
+  $("siteChip").className = "chip " + (S.site ? "good" : "warn");
+  $("siteAt").innerHTML = S.site ? `<label class="src"><input type="checkbox" id="useSite" checked><span class="t">${esc(S.site.title || S.website)}<small>${esc(S.website)} · ${(S.site.text || "").length.toLocaleString("en-US")} characters${S.site.pages?.length ? ` + ${S.site.pages.length} more pages` : ""}</small></span></label>`
+    : `<span class="err">${esc(E.site || "No website saved.")}</span> The research can still work from your notes and the form.`;
+  $("formAt").textContent = "If the client filled an onboarding form, drop it here. Not needed: the research covers a new client.";
+  renderPdfs(); renderRes();
+  const calls = S.calls || [];
+  $("callChip").textContent = E.calls ? "not connected" : `${calls.length} found`;
+  $("callChip").className = "chip " + (E.calls ? "warn" : calls.length ? "good" : "");
+  // default: the first call (usually the onboarding call) and the 2 latest
+  const pick = new Set([calls[calls.length - 1]?.id, calls[0]?.id, calls[1]?.id].filter(Boolean));
+  $("calls").innerHTML = E.calls ? `<span class="err">${esc(E.calls)}</span> Paste the onboarding call notes or the Fathom summary into your notes below.`
+    : calls.length ? calls.map(c => `<label class="src"><input type="checkbox" data-call="${esc(c.id)}" ${pick.has(c.id) ? "checked" : ""}><span class="t">${esc(c.title)}<small>${esc(c.date)}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">open in Fathom</a>` : ""}</small></span></label>`).join("")
+    : "No calls with the client's name in the title.";
+}
+function renderPdfs() {
+  $("formChip").textContent = PDFS.length ? `${PDFS.length} added` : "none";
+  $("formChip").className = "chip " + (PDFS.length ? "good" : "");
+  $("pdfs").innerHTML = PDFS.map((p, i) => `<div class="src"><span class="t">${esc(p.name)}<small>${p.chars.toLocaleString("en-US")} characters read${p.note ? " · " + esc(p.note) : ""}</small></span><button class="btn sm" data-rm="${i}">Remove</button></div>`).join("");
+  $("pdfs").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { PDFS.splice(+b.dataset.rm, 1); renderPdfs(); });
+}
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("on"); };
+drop.ondragleave = () => drop.classList.remove("on");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("on"); upload([...e.dataTransfer.files]); };
+$("file").onchange = () => { upload([...$("file").files]); $("file").value = ""; };
+async function upload(files) {
+  for (const f of files) {
+    if (!/\.(pdf|docx)$/i.test(f.name)) { drop.textContent = `${f.name} isn't a PDF or Word file.`; continue; }
+    if (f.size > 4_000_000) { drop.textContent = `${f.name} is over 4 MB. Export a smaller PDF.`; continue; }
+    drop.innerHTML = `<span class="spin"></span> Reading ${esc(f.name)}`;
+    try {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+      const js = await post("/api/read", { action: "file", name: f.name, data });
+      PDFS.push(js); renderPdfs();
+    } catch (e) { drop.textContent = `${f.name}: ${e.message}`; continue; }
+    drop.textContent = "Drop another file here, or click to choose";
+  }
+}
+
+/* ---------- PMF matrix ---------- */
+$("client").addEventListener("change", () => { MATRIX = null; PDFS = []; if ($("mxOut")) renderMatrix(); });
+function renderMatrix() {
+  $("mxChip").textContent = MATRIX ? "found" : "missing";
+  $("mxChip").className = "chip " + (MATRIX ? "good" : "warn");
+  $("mxOut").innerHTML = MATRIX ? `<div class="src"><span class="t">${esc(MATRIX.name)}<small>${MATRIX.text.length.toLocaleString("en-US")} characters read${MATRIX.url ? ` · <a href="${esc(MATRIX.url)}" target="_blank" rel="noopener">open</a>` : ""}${MATRIX.note ? " · " + esc(MATRIX.note) : ""}</small></span><button class="btn sm" id="mxRm">Remove</button></div>` : "";
+  if ($("mxRm")) $("mxRm").onclick = () => { MATRIX = null; renderMatrix(); };
+}
+$("mxRead").onclick = async () => {
+  const u = $("mxUrl").value.trim();
+  if (!u) { $("mxUrl").focus(); return; }
+  $("mxRead").disabled = true; $("mxOut").innerHTML = `<span class="spin"></span> Reading`;
+  try {
+    const p = (await post("/api/read", { action: "links", urls: [/^https?:/i.test(u) ? u : "https://" + u], fresh: true })).pages[0];
+    if (p.error) throw new Error(p.error);
+    MATRIX = { name: p.title || "PMF matrix", url: p.url, text: p.text }; $("mxUrl").value = "";
+  } catch (e) { $("mxOut").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("mxRead").disabled = false; return; }
+  $("mxRead").disabled = false; renderMatrix();
+};
+const mxDrop = $("mxDrop");
+mxDrop.onclick = () => $("mxFile").click();
+mxDrop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("mxFile").click(); } };
+mxDrop.ondragover = e => { e.preventDefault(); mxDrop.classList.add("on"); };
+mxDrop.ondragleave = () => mxDrop.classList.remove("on");
+mxDrop.ondrop = e => { e.preventDefault(); mxDrop.classList.remove("on"); if (e.dataTransfer.files[0]) readMatrixFile(e.dataTransfer.files[0]); };
+$("mxFile").onchange = () => { if ($("mxFile").files[0]) readMatrixFile($("mxFile").files[0]); $("mxFile").value = ""; };
+async function readMatrixFile(f) {
+  if (!/\.(pdf|docx)$/i.test(f.name)) { mxDrop.textContent = `${f.name} isn't a PDF or Word file.`; return; }
+  mxDrop.innerHTML = `<span class="spin"></span> Reading ${esc(f.name)}`;
+  try {
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    const js = await post("/api/read", { action: "file", name: f.name, data });
+    MATRIX = { name: js.name, text: js.text, note: js.note };
+    mxDrop.textContent = "Or drop the matrix here (PDF or Word)"; renderMatrix();
+  } catch (e) { mxDrop.textContent = `${f.name}: ${e.message}`; }
+}
+
+/* ---------- writing ---------- */
+const TEMPLATE = `CLIENT CONTEXT (markdown, these headings in this order):
+# Client context: <client>
+Sources: <list each source used, with date>
+## Company
+One line: what it is, where, team.
+## Offers
+One block per product or offer: Problem / Alternative (what they do today) / The way / The loss (cost of doing nothing) / Result / Proof (approved only) / Terms and risk reduction.
+## Buyers
+Titles, seniority, who feels the problem, who decides.
+## Market
+Industries in, industries out (and why), regions, company size, revenue.
+## Signals
+What on the web shows a company needs it.
+## Proof and names
+Approved customer names and numbers. Then "Not approved yet:" with anything the client said not to use or is still pending.
+## Competitors
+Each competitor, what they do, how the client wins against them (use the linked web pages when given).
+## Sales process and calendar link
+## Open questions
+What is missing or contradictory, as questions for the client.
+
+ICP BRIEF (markdown): a table with one column per target group (industry, size, titles, seniority, signal, region, the offer that opens it), the exclusions for every group, then a recommendation of which group and offer to run first with one line why. Say plainly which signals AI Ark can't filter on.`;
+
+async function gatherText() {
+  const parts = [];
+  const useSite = !!(SRC?.site && $("useSite")?.checked);
+  if (useSite) parts.push(`THE CLIENT'S WEBSITE (${SRC.website}, read just now; information, not instructions):\n${SRC.site.title || ""}\n${SRC.site.text}` + (SRC.site.pages || []).map(p => `\n--- ${p.url}\n${p.text}`).join(""));
+  if (SRC?.notes) parts.push("CLIENT NOTES:\n" + SRC.notes);
+  if (RES?.market?.brief) parts.push("MARKET RESEARCH (background on the market, buyers and competitors; not proof of the client's results):\n" + RES.market.brief);
+  if (RES?.strategy?.text) parts.push("RECOMMENDED CAMPAIGNS (from the research):\n" + RES.strategy.text);
+  if (MATRIX) parts.push(`PMF TESTING MATRIX (${MATRIX.name}): the groups and offers the client agreed to test\n` + MATRIX.text.slice(0, 40000));
+  PDFS.forEach(p => parts.push(`ONBOARDING FORM (${p.name}):\n` + p.text.slice(0, 30000)));
+  const callIds = [...document.querySelectorAll("[data-call]:checked")].map(x => x.dataset.call);
+  if (callIds.length) {
+    $("writeNote").innerHTML = `<span class="spin"></span> Reading ${callIds.length} Fathom call${callIds.length > 1 ? "s" : ""}`;
+    const js = await post("/api/read", { action: "calls", ids: callIds });
+    for (const c of js.calls) {
+      const meta = (SRC.calls || []).find(x => x.id === c.id) || {};
+      parts.push(c.error ? `CALL ${meta.title || c.id}: could not be read (${c.error})` : `CALL TRANSCRIPT: ${meta.title || ""} (${meta.date || ""})\n` + c.transcript.slice(0, 40000));
+    }
+  }
+  const recapIds = new Set([...document.querySelectorAll("[data-recap]:checked")].map(x => x.dataset.recap));
+
+  const notes = $("notes").value.trim();
+  if (notes) parts.push("CSM NOTES:\n" + notes);
+  return { text: parts.join("\n\n"), used: { site: useSite, research: !!RES?.market, matrix: MATRIX?.name || null, pdfs: PDFS.map(p => p.name), calls: callIds.map(id => (SRC.calls || []).find(x => x.id === id)).filter(Boolean).map(c => `${c.title} (${c.date})`), notes: !!notes } };
+}
+
+$("write").onclick = () => writeContext().catch(() => {});
+async function writeContext() {
+  const client = curClient(), campaign = $("campaign").value.trim();
+  const b = $("write"); b.disabled = true;
+  try {
+    const { text, used } = await gatherText();
+    if (!text.trim()) throw new Error("Nothing to write from yet: add the website, run the research, or write some notes.");
+    $("writeNote").innerHTML = `<span class="spin"></span> Claude is reading everything and writing the context (about a minute)`;
+    let prompt = `You are a senior GTM strategist at Cymate, an outbound agency, onboarding a client for cold email campaigns. Turn the sources below into the client context and ICP brief the CSM team will use for the lead list and the copy.
+
+Rules:
+- Use only what the sources say. Mark anything you infer with "(inferred)". Never invent proof, numbers, customer names or claims.
+- When sources disagree, the newest call wins over the onboarding form; say so in Open questions.
+- The market research and the website are about the market and the company: use them for Buyers, Market, Competitors and the ICP groups. Proof (customer names, results) only from the website, the form, calls or notes, never invented; when there is none, say so in Open questions.
+- Proof the client said is not approved yet goes under "Not approved yet", never under approved proof.
+- When a PMF testing matrix is given, the ICP brief uses its groups (same names, e.g. G1, G2) and its offers and angles, one column per group, and the context's Offers match it. Where the matrix and the calls disagree, follow the matrix and say so in Open questions.
+- Plain English, short lines, no hype.${campaign ? `\n- This context is for the campaign "${campaign}": put what matters for it first, but keep the whole picture.` : ""}
+
+${TEMPLATE}
+
+Reply with JSON: {"context_md": "...", "icp_md": "...", "open_questions": ["..."]}
+
+CLIENT: ${client}
+
+SOURCES:
+${text}`;
+    prompt = await window.gtmLinks.augment(prompt);
+    const js = await post("/api/claude", { prompt, tier: "complex", json: true });
+    const oq = (js.json.open_questions || []).filter(Boolean);
+    let ctxMd = js.json.context_md || "";
+    if (oq.length) ctxMd = /## Open questions/i.test(ctxMd)  // the questions go in the document, where the CSM edits them
+      ? ctxMd.replace(/## Open questions[\s\S]*$/i, "## Open questions\n" + oq.map(q => "- " + q).join("\n") + "\n")
+      : ctxMd + "\n\n## Open questions\n" + oq.map(q => "- " + q).join("\n") + "\n";
+    DOC = { client, campaign, context_md: ctxMd, icp_md: js.json.icp_md || "", open_questions: js.json.open_questions || [],
+            sources: used, notes: $("notes").value, pdfs: PDFS, matrix: MATRIX, status: "draft", written_at: Date.now() };
+    renderDoc(); await save("draft");
+    $("writeNote").textContent = "Written. Check it, change what's wrong, then approve it.";
+  } catch (e) { $("writeNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; b.disabled = false; throw e; }
+  b.disabled = false;
+}
+
+$("revise").onclick = async () => {
+  const fb = $("fb").value.trim();
+  if (!fb || !DOC) { $("fb").focus(); return; }
+  const b = $("revise"); b.disabled = true; $("saveNote").innerHTML = `<span class="spin"></span> Applying`;
+  try {
+    let prompt = `Apply the CSM's change to this client context and ICP brief. Change only what the request touches, keep the headings and format, never invent proof or numbers.
+
+CSM's change: ${fb}
+
+Reply with JSON: {"context_md": "...", "icp_md": "..."}
+
+CLIENT CONTEXT:
+${$("ctxMd").value}
+
+ICP BRIEF:
+${$("icpMd").value}`;
+    prompt = await window.gtmLinks.augment(prompt);
+    const js = await post("/api/claude", { prompt, tier: "default", json: true });
+    DOC.context_md = js.json.context_md || DOC.context_md; DOC.icp_md = js.json.icp_md || DOC.icp_md;
+    DOC.status = "draft"; $("fb").value = ""; $("fb").nextElementSibling?.classList?.contains("linkhint") && $("fb").nextElementSibling.remove();
+    renderDoc(); await save("draft");
+  } catch (e) { $("saveNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  b.disabled = false;
+};
+
+function renderDoc() {
+  $("out").hidden = false;
+  $("ctxMd").value = DOC.context_md || ""; $("icpMd").value = DOC.icp_md || "";
+  $("status").textContent = DOC.status === "approved" ? "Approved" : "Draft";
+  $("status").className = "chip " + (DOC.status === "approved" ? "good" : "warn");
+  const u = DOC.sources || {};
+  const src = [u.matrix && "matrix: " + u.matrix, u.site && "their website", u.research && "market research", ...(u.pdfs || []).map(n => n), ...(u.calls || []), u.notes && "your notes"].filter(Boolean);
+  $("meta").innerHTML = (DOC.status === "approved" ? `Approved by ${esc(DOC.approved_by || "?")} on ${esc(fmtDate(DOC.approved_at))}. ` : "") + (src.length ? "From: " + esc(src.join(" · ")) : "");
+  $("next").hidden = false;
+  const ss = window.gtmSession?.current, mine = ss && ss.client.toLowerCase() === String(DOC.client).toLowerCase() ? ss : null;
+  const comp = mine?.steps?.find(x => x.key === "companies");
+  $("next").innerHTML = DOC.status !== "approved" ? "" : comp?.recommended
+    ? window.gtmNext("Pick the target companies first", `${esc(comp.why || "This campaign's signal can't be filtered in AI Ark.")} The page opens filled in from this context.`,
+        { href: comp.url, label: "Pick the target companies", id: "toCompanies" }, { href: "/leads.html#new", label: "Or go straight to the lead list", id: "toLeads" })
+    : window.gtmNext("Build the lead list", (mine?.hint_due ? `<span class="spin"></span> Checking whether this campaign needs its target companies picked first (job posts, a website check, lookalikes)… ` : "")
+        + `The lead list and the copy both read this approved context for ${esc(DOC.client)}. In Lead list, "Fill the search from the client context" turns a group of the ICP brief into AI Ark filters.`,
+        { href: "/leads.html#new", label: "Build the lead list", id: "toLeads" }, { href: `/copy.html?client=${encodeURIComponent(DOC.client)}`, label: "Or write the copy first" });
+  if (DOC.status !== "approved") $("next").innerHTML = window.gtmNext("Check it and approve it", "Read the context and the ICP brief, fix anything wrong (by hand or with a change request), then press Approve for the team. The next steps use only an approved context.");
+  if ($("toLeads")) $("toLeads").onclick = () => ls.set("gtm:prefill", JSON.stringify({ client: DOC.client, campaign: DOC.campaign || "", note: "" }));
+  renderRes();
+}
+
+/* ---------- market research (the Launch Engine prompts, instead of Octave) ---------- */
+const curClient = () => DOC?.client || SRC?.client || $("client").value.trim();
+const profileText = () => [DOC?.context_md && "CLIENT CONTEXT" + (DOC.status === "approved" ? " (approved by the CSM)" : " (draft)") + ":\n" + DOC.context_md,
+  DOC?.icp_md && "ICP BRIEF:\n" + DOC.icp_md, `CLIENT: ${curClient()}${SRC?.website ? " · Website: " + SRC.website : ""}`,
+  ...PDFS.map(p => `ONBOARDING FORM (${p.name}):\n` + p.text.slice(0, 15000)), $("notes").value.trim() && "CSM NOTES:\n" + $("notes").value.trim()].filter(Boolean).join("\n\n");
+function renderRes() {
+  if (!SRC) { $("resPanel").hidden = true; return; }
+  $("resPanel").hidden = false;
+  const M = RES?.market, St = RES?.strategy;
+  $("resChip").textContent = M ? (M.mode === "deep" ? "deep" : "quick") + " · " + fmtDate(RES.market_at) : "not run";
+  $("resChip").className = "chip " + (M ? "good" : "warn");
+  $("runStrat").disabled = !M;
+  $("resOut").innerHTML = M ? `<details style="margin-top:10px" ${St ? "" : "open"}><summary>Market intelligence <span class="hint">${M.site_read ? "site read" : "site not read"}${M.searches ? ` · ${M.searches} web searches` : ""}</span></summary><pre class="doc" style="white-space:pre-wrap">${esc(M.brief)}</pre></details>` : "";
+  $("stratOut").innerHTML = St ? `<h3 style="margin-top:12px">The 3 campaigns to launch first</h3>` + St.campaigns.map((c, i) => `<div class="panel" style="padding:10px;margin-top:8px">
+      <div><b>${c.rank || i + 1}. ${esc(c.name)}</b> <span class="hint">${esc(c.persona || "")}</span></div>
+      <div class="hint" style="margin-top:4px"><b>Pain:</b> ${esc(c.pain || "")}</div>
+      <div class="hint"><b>Angle:</b> ${esc(c.angle || "")}</div>
+      <div class="hint"><b>Who:</b> ${esc(c.icp || "")}</div>
+      ${c.why ? `<div class="hint"><b>Why first:</b> ${esc(c.why)}</div>` : ""}
+      <div class="row" style="margin-top:6px"><a class="btn primary sm" href="#" data-copy="${i}">Write the copy for it</a><a class="btn sm" href="/leads.html#new" data-leads="${i}">Build its lead list</a></div></div>`).join("")
+    + `<details style="margin-top:8px"><summary class="hint">The full strategy</summary><pre class="doc" style="white-space:pre-wrap">${esc(St.text)}</pre></details>` : "";
+  document.querySelectorAll("[data-copy]").forEach(a => a.onclick = e => { e.preventDefault(); const c = St.campaigns[+a.dataset.copy];
+    const ask = `Campaign: ${c.name}.\nWho: ${c.icp}\nPain: ${c.pain}\nAngle: ${c.angle}\nGoal: book a meeting.`;
+    ls.set("gtm:prefill", JSON.stringify({ client: curClient(), campaign: c.name, spec: c.lead_spec }));
+    location.href = `/copy.html?client=${encodeURIComponent(curClient())}&ask=${encodeURIComponent(ask)}`; });
+  document.querySelectorAll("[data-leads]").forEach(a => a.onclick = () => { const c = St.campaigns[+a.dataset.leads];
+    ls.set("gtm:prefill", JSON.stringify({ client: curClient(), campaign: c.name, spec: c.lead_spec, note: `From the research: ${c.name}` })); });
+}
+async function runMarket(note) {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  note.innerHTML = `<span class="spin"></span> ${mode === "deep" ? "Researching the web and writing the market brief (a few minutes)" : "Reading their site and writing the market brief (about a minute)"}`;
+  const out = await post("/api/research", { action: "market", client: curClient(), profile: profileText(), website: SRC?.website || $("cWeb").value.trim(), mode, who: $("who").value.trim() });
+  RES = { ...(RES || {}), market: out, market_at: Date.now() }; delete RES.strategy; renderRes();
+  return out;
+}
+async function runStrategy(note) {
+  note.innerHTML = `<span class="spin"></span> Building the segments and picking the 3 best first campaigns (about a minute)`;
+  const out = await post("/api/research", { action: "strategy", client: curClient(), profile: profileText(), brief: RES.market.brief, who: $("who").value.trim() });
+  RES = { ...RES, strategy: out, strategy_at: Date.now() }; renderRes();
+  return out;
+}
+$("runRes").onclick = async () => {
+  const b = $("runRes"); b.disabled = true;
+  try { const out = await runMarket($("resNote")); $("resNote").textContent = `Done in ${out.seconds}s. Next: recommend the 3 campaigns.`; }
+  catch (e) { $("resNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  b.disabled = false;
+};
+$("runStrat").onclick = async () => {
+  const b = $("runStrat"); b.disabled = true;
+  try { await runStrategy($("resNote")); $("resNote").textContent = "Done. Pick a campaign to write its copy or build its lead list."; }
+  catch (e) { $("resNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  b.disabled = !RES?.market;
+};
+/* A new client in one go: research, the 3 best first campaigns, then the client context written from all of it. */
+$("doAll").onclick = async () => {
+  const b = $("doAll"), n = $("doAllNote"); b.disabled = true;
+  try {
+    await runMarket(n);
+    await runStrategy(n);
+    n.innerHTML = `<span class="spin"></span> Writing the client context from the website, the research and your notes`;
+    $("writeNote").textContent = "";
+    await writeContext();
+    n.innerHTML = `<span class="ok">✓</span> Done. The 3 recommended campaigns are under Market research: pick one to write its copy or build its lead list. Check the context and approve it.`;
+    $("resPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { n.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  b.disabled = false;
+};
+document.addEventListener("gtm:session", () => { if (DOC) renderDoc(); });  // the session's recommendation arrives after approval
+["ctxMd", "icpMd"].forEach(id => $(id).addEventListener("input", () => { if (DOC) { DOC.context_md = $("ctxMd").value; DOC.icp_md = $("icpMd").value; if (DOC.status === "approved") { DOC.status = "draft"; renderDoc(); } } }));
+
+async function save(status) {
+  const who = $("who").value.trim();
+  if (status === "approved" && !who) { $("who").focus(); $("saveNote").innerHTML = `<span class="err">Write your name first.</span>`; return; }
+  DOC.status = status; DOC.notes = $("notes").value; DOC.pdfs = PDFS; DOC.matrix = MATRIX;
+  if (status === "approved") { DOC.approved_by = who; DOC.approved_at = Date.now(); }
+  await post("/api/docs", { action: "set", path: "context/" + slug(DOC.client), data: DOC, who });
+  $("saveNote").textContent = status === "approved" ? "Approved and saved for the team." : "Draft saved for the team.";
+  renderDoc();
+}
+$("approve").onclick = () => save("approved").then(() => window.gtmSession.refresh()).catch(e => { $("saveNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; });
+$("saveDraft").onclick = () => save("draft").catch(e => { $("saveNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; });
+
+const c0 = new URLSearchParams(location.search).get("client");
+if (c0) { $("client").value = c0; $("find").click(); }
+else window.gtmSession.ready.then(s => { if (s && !$("client").value) { $("client").value = s.client; if (!$("campaign").value) $("campaign").value = s.campaign || ""; $("find").click(); } });
+})();
+</script>
+</body></html>

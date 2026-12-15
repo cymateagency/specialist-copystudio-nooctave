@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cymate Engine · Lead list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Mohave:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<style>
+:root{
+  --bg:#F3F5F6; --panel:#FFFFFF; --sunk:#EAEEF0; --ink:#15212A; --muted:#5A6873; --line:#D9E0E4;
+  --accent:#0E6B70; --accent-ink:#FFFFFF; --accent-soft:#DCEFEF;
+  --good:#2D7A4C; --good-soft:#E0F1E6; --warn:#9A6411; --warn-soft:#F7EBD3; --bad:#A53A2A; --bad-soft:#F6E0DB;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1519; --panel:#161E23; --sunk:#1C262C; --ink:#E4EBEE; --muted:#93A3AD; --line:#2A363D;
+  --accent:#4DB6BB; --accent-ink:#0B1A1C; --accent-soft:#183539;
+  --good:#6CC793; --good-soft:#163024; --warn:#E0AE57; --warn-soft:#33281A; --bad:#EE8C7B; --bad-soft:#3A1E19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1519; --panel:#161E23; --sunk:#1C262C; --ink:#E4EBEE; --muted:#93A3AD; --line:#2A363D;
+  --accent:#4DB6BB; --accent-ink:#0B1A1C; --accent-soft:#183539;
+  --good:#6CC793; --good-soft:#163024; --warn:#E0AE57; --warn-soft:#33281A; --bad:#EE8C7B; --bad-soft:#3A1E19; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);padding:0 16px 48px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;align-items:baseline;gap:12px;padding-block:18px 4px;flex-wrap:wrap}
+header.top h1{font-size:22px;letter-spacing:-.01em}
+header.top nav{display:flex;gap:12px;font-size:13px}
+.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.me{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.me input{width:140px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+textarea{resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:default}
+.hint{font-size:12.5px;color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:20px;padding:0 8px;border-radius:999px;background:var(--sunk);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.banner{border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:10px 14px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.sticky{position:sticky;top:12px}
+.checks{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.checks label{display:flex;gap:5px;align-items:center;margin:0;font-weight:400;color:var(--ink);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--sunk);border-radius:6px;padding:8px 10px}
+.stat b{display:block;font-family:var(--f-display);font-size:19px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tabs button{border:0;background:none;padding:6px 10px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+pre.payload{background:var(--sunk);border-radius:6px;padding:10px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;margin:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:11.5px}
+.flist{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 10px;font-size:12.5px;margin:0}
+.flist dt{color:var(--muted)} .flist dd{margin:0}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%}
+.item:hover{background:var(--sunk)}
+.item small{color:var(--muted);grid-column:1/-1;font-size:12px}
+.events{font-size:12.5px;display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.events li{border-left:2px solid var(--line);padding-left:8px}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.sticky{position:static}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.flist{grid-template-columns:1fr}.me{margin-left:0}}
+.ctxbox{border:1px solid var(--line);background:var(--sunk);padding:10px 12px;margin-top:10px;font-size:13px}
+.ctxbox .row{margin-top:8px}
+.guide{border:1px solid var(--line);background:var(--sunk);padding:10px 12px;font-size:13px}
+.guide ol{margin:6px 0 6px 18px;padding:0}
+.guide li{margin:2px 0}
+.note-d{margin:6px 0;font-size:13px}.note-d summary{cursor:pointer}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="/cymate.css">
+<script src="/session.js"></script>
+<script src="/best.js"></script>
+<script src="/links.js"></script></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Lead list</h1>
+    <nav><a href="/">Home</a><a href="/context.html">Client context</a><a href="#" id="navNew">New search</a><a href="#list">All searches</a><a href="/copy.html">Copy Studio</a></nav>
+    <span class="me"><label for="who" style="margin:0">Your name</label><input type="text" id="who" placeholder="e.g. Ana"></span>
+  </header>
+  <div class="banner" id="dbBanner" hidden></div>
+
+  <section class="panel" id="gate" hidden>
+    <h2>Team password</h2>
+    <div class="row"><input id="gateKey" type="password" style="flex:1" placeholder="Password"><button class="btn primary" id="gateGo">Enter</button></div>
+    <div class="err" id="gateNote"></div>
+  </section>
+
+  <!-- LIST -->
+  <section class="panel" id="listView" hidden>
+    <h2>Searches</h2>
+    <div class="tabs" role="tablist" id="listTabs"></div>
+    <div class="list" id="listBody"></div>
+  </section>
+
+  <!-- NEW / EDIT -->
+  <div class="layout" id="editView" hidden>
+    <section class="panel">
+      <h2 id="editTitle">New search</h2>
+      <div class="banner" id="editNote" hidden></div>
+      <div class="grid2">
+        <div><label for="client">Client <span class="hint">(any client)</span></label><input type="text" id="client" list="clientlist" autocomplete="off"><datalist id="clientlist"></datalist></div>
+        <div><label for="campaign">Campaign</label><input type="text" id="campaign" placeholder="e.g. G1 Freight COOs"></div>
+      </div>
+      <div id="startBox">
+        <div class="modes" role="radiogroup" aria-label="How to start">
+          <label class="mode"><input type="radio" name="start" value="brief" checked><span><b>I have a brief</b><span class="hint">Describe who the campaign is for. Fast.</span></span></label>
+          <label class="mode"><input type="radio" name="start" value="best"><span><b>Find the best campaign</b><span class="hint">Thorough research of the client and its market, then the campaign to run first with the reasoning, and its filters. About 5 minutes. Shared with Copy Studio.</span></span></label>
+        </div>
+        <div id="bestBox" hidden>
+          <p class="hint" style="margin:0">Runs the deepest research (15 to 20 web searches: the client, competitors, reviews and forums in the buyers' words, job posts, timing triggers, sourced numbers), reads the client context and their past Smartlead campaigns, then argues which campaign to run first and why. Done once per client: Copy Studio uses the same research and the same pick.</p>
+          <div id="bestWeb" hidden><label for="bestSite">Their website</label><input type="text" id="bestSite" placeholder="e.g. acme.com" data-nolinks></div>
+          <div class="row" style="margin-top:8px"><button class="btn primary" id="bestGo" type="button">Find the best campaign</button><span class="hint" id="bestNote"></span></div>
+          <div class="progress" id="bestProg" style="margin-top:6px"></div>
+          <div id="bestOut"></div>
+        </div>
+      </div>
+      <div id="briefBox">
+        <label for="brief">Who is this campaign for? Describe it in words</label>
+        <textarea id="brief" rows="4" placeholder="e.g. COOs and VPs of Operations at US freight brokers with 50 to 500 staff that are hiring dispatchers right now. Exclude asset based carriers."></textarea>
+        <p class="hint" id="briefCtx" style="margin:4px 0 0"></p>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="briefAi" type="button">Get help from AI</button><button class="btn" id="briefSelf" type="button">Build it myself</button><span class="hint" id="briefNote"></span></div>
+        <div class="ctxbox" id="briefOut" hidden></div>
+      </div>
+      <div id="filters" hidden>
+      <div class="ctxbox" id="sigBox"></div>
+      <label for="tInc">Job titles: include (comma separated, Word Match)</label><textarea id="tInc" rows="2" placeholder="COO, VP Operations, Head of Operations"></textarea>
+      <label for="tExc">Job titles: exclude</label><input type="text" id="tExc" value="Assistant, Intern, Analyst, Fractional, Advisor, Former, Board, Coordinator, Recruiter, Consultant, Student, Retired">
+      <label>Seniority</label><div class="checks" id="sen"></div>
+      <label for="dept">Department &amp; function (comma separated, optional)</label><input type="text" id="dept">
+      <div class="grid2">
+        <div><label for="pLoc">Contact location (continent / country / state; one per line)</label><textarea id="pLoc" rows="2" placeholder="North America / United States"></textarea></div>
+        <div><label for="hLoc">Company HQ location (optional)</label><textarea id="hLoc" rows="2" placeholder="North America / United States"></textarea></div>
+      </div>
+      <label>Company headcount</label><div class="checks" id="emp"></div>
+      <div class="grid2">
+        <div><label for="rev">Company revenue</label><select id="rev"><option value="">Any</option><option>10M+</option><option>25M+</option></select></div>
+        <div><label for="n">Leads to pull</label><input type="number" id="n" min="1" max="200" value="50"></div>
+      </div>
+      <label for="iInc">Industry: include (AI Ark names, comma separated)</label><input type="text" id="iInc">
+      <label for="iExc">Industry: exclude</label><input type="text" id="iExc">
+      <label for="kw">Company keywords (comma separated, optional)</label><input type="text" id="kw">
+      <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Changed filters inside AI Ark? Paste its API Payload here</summary>
+        <p class="hint">In AI Ark: Search Payload → API Payload → Copy. When this is filled, it is what gets pulled; the fields above only fill the in-app payload.</p>
+        <textarea id="apiPaste" rows="5" spellcheck="false" style="font:12px var(--f-mono)"></textarea>
+      </details>
+      <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">List spec (JSON)</summary>
+        <p class="hint">What the fields above make. Paste a stage 2 list_spec.json and press Load to fill the form.</p>
+        <textarea id="specJson" rows="8" spellcheck="false" style="font:12px var(--f-mono)"></textarea>
+        <button class="btn sm" id="loadSpec" style="margin-top:6px">Load into the form</button>
+      </details>
+      <label for="note">Notes for the revision (why these filters, anything to check)</label><textarea id="note" rows="2" placeholder="Why these filters, anything to check"></textarea>
+      <div class="nextbox" id="sendBox" style="margin-top:12px"><span class="nextbox-k">Send for revision</span>
+        <p>1. Copy the payload and send it over for revision. 2. Save it here as sent. When the revision comes back, open the search and paste the revised payload, then export.</p>
+        <div class="row" style="margin-top:6px"><button class="btn" id="copyPayload" type="button">Copy the payload</button><button class="btn primary" id="submitBtn">Save it as sent for revision</button><span class="hint" id="submitNote"></span></div></div>
+      </div>
+    </section>
+    <section class="panel sticky" id="previewPanel"><h2>Payload</h2><p class="hint">Fill in titles or a location to see the payload.</p></section>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="layout" id="detailView" hidden>
+    <section class="panel" id="detailMain"></section>
+    <section class="panel sticky" id="detailPayload"></section>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const SEN = ["c_suite", "owner", "founder", "partner", "vp", "head", "director", "manager", "senior", "entry"];
+const EMP = ["1-10", "11-20", "21-50", "51-100", "101-200", "201-500", "501-1000", "1001-2000", "2001-5000", "5001-10000", "10001+"];
+const DEFAULT_EXCLUDE = ["Assistant", "Intern", "Analyst", "Fractional", "Advisor", "Former", "Board", "Coordinator", "Recruiter", "Consultant", "Student", "Retired"];
+const STATUS = { pending: ["Sent for revision", "warn"], changes: ["Sent back", "bad"], approved: ["Approved", "good"], pulled: ["Pulled", "acc"] };
+const fmtN = n => (n ?? 0).toLocaleString("en-US");
+const when = t => new Date(t * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+let EDIT = null;  // {id, mode: "resubmit" | "review"} when the form edits an existing search
+
+async function api(action, body = {}) {
+  const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify({ ...body, action }) });
+  let js = {}; try { js = await r.json(); } catch {}
+  if (r.status === 401) { lock("That password didn't work."); throw new Error("Wrong team password."); }
+  if (!r.ok) throw new Error(js.error || "Server error " + r.status);
+  return js;
+}
+function lock(msg) { $("gate").hidden = false; $("gateNote").textContent = msg || ""; }
+$("gateGo").onclick = () => { ls.set("gtm:key", $("gateKey").value); $("gate").hidden = true; route(); };
+$("who").value = ls.get("gtm:who");
+$("who").oninput = () => ls.set("gtm:who", $("who").value.trim());
+const who = () => { const w = $("who").value.trim(); if (!w) { $("who").focus(); throw new Error("Type your name at the top first."); } return w; };
+
+/* ---------- form <-> spec ---------- */
+$("sen").innerHTML = SEN.map(s => `<label><input type="checkbox" value="${s}"> ${s.replace("_", "-")}</label>`).join("");
+$("emp").innerHTML = EMP.map(s => `<label><input type="checkbox" value="${s}"> ${s}</label>`).join("");
+const csv = v => v.split(",").map(s => s.trim()).filter(Boolean);
+const checked = id => [...$(id).querySelectorAll("input:checked")].map(i => i.value);
+const locs = v => v.split("\n").map(l => l.split("/").map(s => s.trim())).filter(p => p[0]).map(p =>
+  p.length === 1 ? { country: p[0] } : Object.fromEntries([["continent", p[0]], ["country", p[1]], ["state", p[2]]].filter(x => x[1])));
+const locText = a => (a || []).map(l => [l.continent, l.country, l.state].filter(Boolean).join(" / ")).join("\n");
+let extraSpec = {};
+function spec() {
+  const s = { ...extraSpec };
+  const inc = csv($("tInc").value), exc = csv($("tExc").value);
+  if (inc.length || exc.length) s.titles = { ...(inc.length && { include: inc }), ...(exc.length && { exclude: exc }), match: "WORD" }; else delete s.titles;
+  const sen = checked("sen"); if (sen.length) s.seniority = { include: sen }; else delete s.seniority;
+  const dep = csv($("dept").value); if (dep.length) s.department = { include: dep }; else delete s.department;
+  const pl = locs($("pLoc").value); if (pl.length) s.person_location = { include: pl }; else delete s.person_location;
+  const hl = locs($("hLoc").value); if (hl.length) s.hq_location = { include: hl }; else delete s.hq_location;
+  const emp = checked("emp"); if (emp.length) s.employees = { presets: emp }; else delete s.employees;
+  if ($("rev").value) s.revenue = $("rev").value; else delete s.revenue;
+  const ii = csv($("iInc").value), ie = csv($("iExc").value);
+  if (ii.length || ie.length) s.industry = { ...(ii.length && { include: ii }), ...(ie.length && { exclude: ie }) }; else delete s.industry;
+  const kw = csv($("kw").value); if (kw.length) s.company_keywords = { include: kw }; else delete s.company_keywords;
+  return s;
+}
+function fillForm(s) {
+  s = s || {};
+  const known = ["titles", "seniority", "department", "person_location", "hq_location", "employees", "revenue", "industry", "company_keywords"];
+  extraSpec = Object.fromEntries(Object.entries(s).filter(([k]) => !known.includes(k)));
+  $("tInc").value = (s.titles?.include || []).join(", ");
+  $("tExc").value = (s.titles?.exclude || []).join(", ");
+  $("sen").querySelectorAll("input").forEach(i => i.checked = (s.seniority?.include || []).map(x => x.toLowerCase()).includes(i.value));
+  $("dept").value = (s.department?.include || []).join(", ");
+  $("pLoc").value = locText(s.person_location?.include);
+  $("hLoc").value = locText(s.hq_location?.include);
+  $("emp").querySelectorAll("input").forEach(i => i.checked = (s.employees?.presets || []).includes(i.value));
+  $("rev").value = typeof s.revenue === "string" ? s.revenue : "";
+  $("iInc").value = (s.industry?.include || []).join(", ");
+  $("iExc").value = (s.industry?.exclude || []).join(", ");
+  $("kw").value = (s.company_keywords?.include || []).join(", ");
+}
+$("loadSpec").onclick = () => { try { fillForm(JSON.parse($("specJson").value)); schedule(); } catch (e) { $("submitNote").textContent = "That isn't valid JSON."; } };
+
+/* ---------- payload panel (always visible) ---------- */
+function filtersText(f) { return f.map(x => `${x.filter}: ${x.value}`).join("\n"); }
+function copyBtn(label, text) { const id = "c" + Math.random().toString(36).slice(2, 8); setTimeout(() => { const b = $(id); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; setTimeout(() => b.textContent = label, 1500); } catch { b.textContent = "Copy failed"; } }; }); return `<button class="btn sm" id="${id}">${label}</button>`; }
+function payloadHTML(p, opts = {}) {
+  const inapp = JSON.stringify(p.inapp, null, 2), body = JSON.stringify(p.api_body, null, 2);
+  const tab = opts.tab || ls.get("gtm:ptab") || "inapp";
+  return `
+    ${opts.stats === false ? "" : `<div class="stats">
+      <div class="stat"><b>${fmtN(p.total)}</b><span>match in AI Ark</span></div>
+      <div class="stat"><b>${fmtN(opts.n ?? p.n)}</b><span>to pull</span></div>
+      <div class="stat"><b>${fmtN(p.saved_people)}</b><span>of the first ${p.page_size ?? 100} already saved</span></div>
+      <div class="stat"><b>${fmtN(p.already_used)}</b><span>already used for this client</span></div></div>`}
+    ${p.source === "ai_ark" ? `<p class="chip acc" style="margin:0 0 8px">API body from the payload pasted from AI Ark</p>` : ""}
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="inapp" aria-selected="${tab === "inapp"}">In-app payload</button>
+      <button role="tab" data-t="filters" aria-selected="${tab === "filters"}">AI Ark filters</button>
+      <button role="tab" data-t="api" aria-selected="${tab === "api"}">API body (what gets pulled)</button>
+    </div>
+    <div data-p="inapp" ${tab === "inapp" ? "" : "hidden"}>
+      <div class="guide">
+        <b>Check this search in AI Ark yourself</b>
+        <ol>
+          <li><b>Copy</b> the payload with the button below.</li>
+          <li><b>Open AI Ark People Search</b> (not Company Search: it rejects title, seniority and contact location as unknown fields).</li>
+          <li>Add any one filter so the <b>Search Payload</b> button shows up top right, then open it, stay on <b>In-App Payload</b>.</li>
+          <li>Select everything in the box, <b>paste</b>, click <b>Apply Search</b>. The count should be close to ${fmtN(p.total)}.</li>
+        </ol>
+        ${(window.GTM_LINKS || {}).payloadVideo ? `<a href="${esc(window.GTM_LINKS.payloadVideo)}" target="_blank" rel="noopener">▶ Watch how (1 min video)</a>` : `<span class="hint">Video walkthrough coming soon.</span>`}
+      </div>
+      <div class="row" style="margin:8px 0">${copyBtn("1. Copy in-app payload", inapp)}<a class="btn sm" href="https://app.ai-ark.com/search/people" target="_blank" rel="noopener">2. Open AI Ark People Search</a></div>
+      <details><summary class="hint" style="cursor:pointer">See the payload</summary><pre class="payload">${esc(inapp)}</pre></details></div>
+    <div data-p="filters" ${tab === "filters" ? "" : "hidden"}>
+      <dl class="flist">${p.filters.map(f => `<dt>${esc(f.filter)}</dt><dd>${esc(f.value)}</dd>`).join("") || "<dd>No filters</dd>"}</dl>
+      <div class="row" style="margin-top:8px">${copyBtn("Copy as AI Ark filters", filtersText(p.filters))}</div></div>
+    <div data-p="api" ${tab === "api" ? "" : "hidden"}>
+      <pre class="payload">${esc(body)}</pre>
+      <div class="row" style="margin-top:6px">${copyBtn("Copy API body", body)}</div></div>
+    ${(p.api_only || []).map(n => `<p class="hint" style="margin-top:8px">⚠ ${esc(n)}</p>`).join("")}`;
+}
+function wireTabs(root) {
+  root.querySelectorAll(".tabs [data-t]").forEach(b => b.onclick = () => {
+    ls.set("gtm:ptab", b.dataset.t);
+    root.querySelectorAll(".tabs [data-t]").forEach(x => x.setAttribute("aria-selected", x === b));
+    root.querySelectorAll("[data-p]").forEach(d => d.hidden = d.dataset.p !== b.dataset.t);
+  });
+}
+function sampleHTML(rows) {
+  if (!rows?.length) return "";
+  return `<h3 style="font-size:13px;margin:14px 0 6px">First people in the results</h3><table><thead><tr><th>Name</th><th>Title</th><th>Company</th><th>Staff</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.linkedin ? `<a href="${esc(r.linkedin)}" target="_blank" rel="noopener">${esc(r.first)} ${esc(r.last)}</a>` : esc(r.first + " " + (r.last || ""))}</td><td>${esc(r.title)}</td><td>${esc(r.company)}</td><td>${fmtN(r.staff)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+let timer, seq = 0, LAST = null;
+function schedule() { clearTimeout(timer); timer = setTimeout(refresh, 700); }
+async function refresh() {
+  const s = spec();
+  $("specJson").value = JSON.stringify(s, null, 2);
+  const panel = $("previewPanel");
+  if ($("filters").hidden && !$("editView").hidden) { panel.innerHTML = `<h2>Payload</h2><p class="hint">Describe the campaign and press Get help from AI, or Build it myself. The payload shows here.</p>`; return; }
+  if (!Object.keys(s).length && !$("apiPaste").value.trim()) { panel.innerHTML = `<h2>Payload</h2><p class="hint">Fill in titles or a location to see the payload.</p>`; return; }
+  const me = ++seq;
+  panel.querySelector("h2").innerHTML = `Payload <span class="spin"></span>`;
+  try {
+    const p = await api("preview", { spec: s, client: $("client").value.trim(), api_payload: $("apiPaste").value.trim() || undefined });
+    if (me !== seq) return;
+    LAST = p;
+    showDb(p.db);
+    panel.innerHTML = `<h2>Payload ${p.from_cache ? `<span class="chip">from the database</span>` : ""}</h2>` + payloadHTML(p, { n: +$("n").value }) + sampleHTML(p.sample);
+    wireTabs(panel);
+  } catch (e) { if (me === seq) panel.innerHTML = `<h2>Payload</h2><p class="err">${esc(e.message)}</p>`; }
+}
+document.querySelectorAll("#editView input, #editView textarea, #editView select").forEach(el => {
+  if (["note", "specJson", "campaign"].includes(el.id)) return;
+  el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", schedule);
+});
+
+$("copyPayload").onclick = async () => {
+  if (!LAST?.inapp) { $("submitNote").textContent = "The payload is still loading on the right. Try again in a second."; return; }
+  try { await navigator.clipboard.writeText(JSON.stringify(LAST.inapp, null, 2)); $("submitNote").textContent = "Payload copied. Send it over for revision, then save it here."; }
+  catch { $("submitNote").innerHTML = `<span class="err">Copy blocked: use the copy button in the payload on the right.</span>`; }
+};
+$("submitBtn").onclick = async () => {
+  const note = $("submitNote");
+  try {
+    const base = { spec: spec(), api_payload: $("apiPaste").value.trim() || undefined, n: +$("n").value, note: $("note").value.trim() };
+    $("submitBtn").disabled = true; note.innerHTML = `<span class="spin"></span>`;
+    let r;
+    if (EDIT?.mode === "review") r = await api("review", { id: EDIT.id, decision: "edit", who: who(), ...base });
+    else r = await api("submit", { ...base, id: EDIT?.id, client: $("client").value.trim(), campaign: $("campaign").value.trim(), who: who() });
+    const ss = window.gtmSession.current;  // this search becomes the session's lead list
+    if (ss && ss.client.toLowerCase() === r.search.client.toLowerCase() && EDIT?.mode !== "review") await window.gtmSession.update({ search_id: r.search.id, who: who() });
+    location.hash = r.search.id;
+  } catch (e) { note.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  finally { $("submitBtn").disabled = false; }
+};
+
+/* ---------- list ---------- */
+let listTab = "pending";
+async function showList() {
+  show("listView");
+  $("listTabs").innerHTML = Object.entries(STATUS).map(([k, [l]]) => `<button role="tab" data-s="${k}" aria-selected="${k === listTab}">${l}</button>`).join("");
+  $("listTabs").querySelectorAll("button").forEach(b => b.onclick = () => { listTab = b.dataset.s; showList(); });
+  $("listBody").innerHTML = `<p class="hint"><span class="spin"></span> Loading</p>`;
+  try {
+    const { searches, db } = await api("list", { status: listTab });
+    showDb(db);
+    $("listBody").innerHTML = searches.map(s => `<button class="item" data-id="${s.id}"><span><b>${esc(s.client)}</b> · ${esc(s.campaign || "no campaign name")}</span><span class="hint">${fmtN(s.total)} match · pull ${fmtN(s.n)}</span>
+      <small>${esc(s.created_by)}${s.reviewer ? " · reviewed by " + esc(s.reviewer) : ""} · ${when(s.updated_at)}</small></button>`).join("") || `<p class="hint">Nothing here.</p>`;
+    $("listBody").querySelectorAll(".item").forEach(b => b.onclick = () => location.hash = b.dataset.id);
+  } catch (e) { $("listBody").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------- detail ---------- */
+async function showDetail(id) {
+  show("detailView");
+  $("detailMain").innerHTML = `<p class="hint"><span class="spin"></span> Loading</p>`; $("detailPayload").innerHTML = "";
+  let s, pulled = [];
+  try { const g = await api("get", { id }); s = g.search; pulled = g.leads || []; } catch (e) { $("detailMain").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const [label, tone] = STATUS[s.status] || [s.status, ""];
+  window.gtmSession.ready.then(ss => {  // a search opened for the session's client becomes its lead list
+    if (ss && !ss.search_id && ss.client.toLowerCase() === String(s.client).toLowerCase()) window.gtmSession.update({ search_id: s.id, who: ls.get("gtm:who") });
+  });
+  const enc = encodeURIComponent, N = window.gtmNext;
+  const nextBox = {
+    pending: N("Sent for revision", `When the revision comes back, paste the revised payload below (only if anything changed) and press Revision done: the export uses exactly that payload. Need to send it again? Copy the payload on the right. Nothing is paid until you export.`),
+    changes: N("Fix what the reviewer asked, and send it again", `${esc(s.reviewer || "The reviewer")} sent it back with a comment (above).`, { href: "#", label: "Change and send again", id: "nbEdit" }),
+    approved: N("Export and verify", "Export the approved search from AI Ark, remove people already contacted, clean it, then find and verify the emails. The cost is shown before anything is paid. The leads stay in the app: no CSV needed.",
+      { href: `/build.html?search=${enc(s.id)}#list`, label: "Export and verify" }),
+    pulled: N("Write the copy with these leads", "Copy Studio tests its emails on these leads. When the copy is approved, the build page writes each lead's emails and sets up Smartlead.",
+      { href: `/copy.html?client=${enc(s.client)}&search=${enc(s.id)}`, label: "Write the copy" }, { href: `/build.html?search=${enc(s.id)}`, label: "Build the full list" }),
+  }[s.status] || "";
+  window.gtmRoadmap({ pending: "review", changes: "contacts", approved: "export", pulled: "done" }[s.status] || "review",
+    { companies: s.spec?.signal_job ? "done" : "skip", now: { changes: "It came back with changes: change the filters and send it again." }[s.status] });
+  const ev = (s.events || []).slice().reverse().map(e => `<li><b>${esc(e.what)}</b> by ${esc(e.who || "someone")} · ${when(e.at)}${e.note ? `<br>${esc(e.note)}` : ""}</li>`).join("");
+  let actions = "";
+  if (s.status === "pending") actions = `
+    <h3 style="font-size:13px;margin:14px 0 4px">The revision is back</h3>
+    <label for="rvPayload">Revised payload (paste the API Payload from AI Ark only if anything changed)</label>
+    <textarea id="rvPayload" rows="4" spellcheck="false" style="font:12px var(--f-mono)" data-nolinks placeholder="Leave empty to export the payload on the right as it is"></textarea>
+    <div class="grid2"><div><label for="rvN">Leads to export</label><input type="number" id="rvN" min="1" value="${esc(s.n)}"></div>
+      <div><label for="rvNote">Notes from the revision (optional)</label><input type="text" id="rvNote" data-nolinks></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="rvOk">Revision done: export the leads</button><button class="btn" id="rvEdit">Change the filters here instead</button><span class="hint" id="rvMsg"></span></div>`;
+  if (s.status === "changes") actions = `<div class="row" style="margin-top:12px"><button class="btn primary" id="reEdit">Change and send again</button></div>`;
+  if (s.status === "approved") actions = `
+    <h3 style="font-size:13px;margin:14px 0 4px">Or a quick pull (up to 200)</h3>
+    <p class="hint">Uses people already saved in the database first, skips anyone this client already got, and pays about 1 AI Ark credit per new person. At most ${fmtN(s.n)} credits. AI Ark-verified emails only, no waterfall.</p>
+    <div class="row"><button class="btn" id="pullBtn">Pull ${fmtN(Math.min(s.n, 200))} leads</button><span class="hint" id="pullMsg"></span></div>`;
+  if (s.status === "pulled") actions = "";
+  $("detailMain").innerHTML = `
+    <h2>${esc(s.client)} · ${esc(s.campaign || "no campaign name")} <span class="chip ${tone}">${label}</span></h2>
+    <p class="hint">Sent by ${esc(s.created_by)}${s.reviewer ? ` · reviewer ${esc(s.reviewer)}` : ""} · ${fmtN(s.total)} match · pull ${fmtN(s.n)}</p>
+    ${s.review_note && s.status !== "pending" ? `<p class="banner" style="margin:8px 0">${esc(s.reviewer)}: ${esc(s.review_note)}</p>` : ""}
+    ${nextBox}
+    ${s.note ? `<details class="note-d"><summary><b>Notes for the revision</b> <span class="hint">${esc(s.note.slice(0, 90))}${s.note.length > 90 ? "…" : ""}</span></summary><p>${esc(s.note)}</p></details>` : ""}
+    ${actions}
+    <div id="pullOut">${pulled.length ? pulledHTML(s, pulled) : ""}</div>
+    <h3 style="font-size:13px;margin:16px 0 6px">History</h3><ul class="events">${ev}</ul>
+    <div class="row" style="margin-top:12px">${copyBtn("Copy link", location.href)}</div>`;
+  $("detailPayload").innerHTML = `<h2>Payload</h2>` + payloadHTML(s, { stats: false });
+  wireTabs($("detailPayload"));
+  if ($("nbEdit")) $("nbEdit").onclick = e => { e.preventDefault(); $("reEdit")?.click(); };
+  const act = async (decision, msgId, extra = {}) => {
+    try { $(msgId).innerHTML = `<span class="spin"></span>`; await api("review", { id: s.id, decision, who: who(), note: $("rvNote")?.value.trim(), ...extra }); showDetail(s.id); }
+    catch (e) { $(msgId).innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  };
+  if ($("rvOk")) {
+    $("rvOk").onclick = async () => {
+      let by; try { by = who(); } catch (e) { $("rvMsg").textContent = e.message; return; }
+      const pay = $("rvPayload").value.trim(), n = +$("rvN").value || s.n;
+      if (pay) { try { JSON.parse(pay.slice(pay.indexOf("{"))); } catch { $("rvMsg").innerHTML = `<span class="err">That isn't the AI Ark API payload (JSON). Copy it from Search Payload, API Payload.</span>`; return; } }
+      try {
+        $("rvMsg").innerHTML = `<span class="spin"></span>`;
+        await api("review", { id: s.id, who: by, note: $("rvNote").value.trim(), ...(pay || n !== s.n ? { decision: "edit", spec: s.spec, api_payload: pay || undefined, n } : { decision: "approve" }) });
+        location.href = `/build.html?search=${encodeURIComponent(s.id)}#list`;  // straight on to the export
+      } catch (e) { $("rvMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+    $("rvEdit").onclick = () => openEdit(s, "resubmit");
+  }
+  if ($("reEdit")) $("reEdit").onclick = () => openEdit(s, "resubmit");
+  if ($("pullBtn")) $("pullBtn").onclick = async () => {
+    try {
+      who(); $("pullBtn").disabled = true; $("pullMsg").innerHTML = `<span class="spin"></span> Pulling. Exports can take a minute.`;
+      const r = await api("pull", { id: s.id, who: who() });
+      const rows = r.leads;
+      $("detailMain").querySelector("h2 .chip").textContent = "Pulled";
+      $("pullMsg").textContent = ""; $("pullBtn").hidden = true;
+      $("pullOut").innerHTML = `<div class="stats" style="margin-top:12px">
+        <div class="stat"><b>${fmtN(rows.length)}</b><span>leads with a verified email</span></div>
+        <div class="stat"><b>${fmtN(r.reused)}</b><span>reused from the database (free)</span></div>
+        <div class="stat"><b>${fmtN(r.aiark_credits)}</b><span>AI Ark credits used</span></div>
+        <div class="stat"><b>${fmtN(r.skipped_already_used)}</b><span>skipped: client already had them</span></div></div>` + pulledHTML(s, rows);
+    } catch (e) { $("pullMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("pullBtn").disabled = false; }
+  };
+}
+
+function pulledHTML(s, rows) {
+  const head = ["first", "last", "title", "company", "domain", "email", "email_status", "linkedin", "location", "industry", "staff"];
+  const csvText = [head.join(",")].concat(rows.map(p => head.map(k => `"${String(p[k] ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
+  const url = URL.createObjectURL(new Blob([csvText], { type: "text/csv" }));
+  return `<div class="row" style="margin-top:12px"><a class="btn primary" href="/copy.html?search=${encodeURIComponent(s.id)}">Write the copy with these leads</a>
+    <a class="btn" download="${esc(s.client)}-${esc(s.campaign || s.id)}.csv" href="${url}">Download CSV (${fmtN(rows.length)})</a></div>
+    <p class="hint">Copy Studio tests its emails on 3 of these leads at a time, so the tests cost no AI Ark credits.</p>
+    ${sampleHTML(rows.slice(0, 8))}`;
+}
+/* ---------- the brief: describe the campaign in words, Claude picks the best route and fills it in ---------- */
+let CTX = null, PMF = null;
+const NL = String.fromCharCode(10);
+const slugOf = v => String(v || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+const getDoc = path => fetch("/api/docs", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify({ action: "get", path }) }).then(r => r.json()).catch(() => ({}));
+async function loadCtx() {
+  const client = $("client").value.trim();
+  CTX = PMF = null;
+  if (!client) { $("briefCtx").textContent = ""; return; }
+  const [c, m] = await Promise.all([getDoc("context/" + slugOf(client)), getDoc("pmf/" + slugOf(client))]);
+  if (c.exists && c.data?.context_md) CTX = c.data;
+  if (m.exists && m.data?.markdown) PMF = m.data;
+  const have = [CTX && `the ${CTX.status === "approved" ? "approved" : "draft"} client context`, PMF && `the ${PMF.status === "approved" ? "approved" : "draft"} PMF matrix`].filter(Boolean);
+  $("briefCtx").innerHTML = have.length ? `The AI also reads ${have.join(" and ")} for ${esc(client)}, so you can just name a group, e.g. "G2".`
+    : `No client context or PMF matrix for ${esc(client)} yet, so the AI works from your words only.`;
+  const ss = window.gtmSession?.current;
+  if (ss?.brief?.text && ss.client.toLowerCase() === client.toLowerCase() && !$("brief").value) $("brief").value = ss.brief.text;
+}
+function roadmapNew() {
+  if (!$("editView") || $("editView").hidden || EDIT) return;
+  window.gtmRoadmap($("filters").hidden ? (extraSpec.signal_job ? "contacts" : "brief") : "contacts",
+    { companies: extraSpec.signal_job ? "done" : $("filters").hidden ? "maybe" : "skip",
+      now: !$("filters").hidden ? "Check the titles and filters and the payload on the right, then copy the payload, send it for revision and save it here." : "" });
+}
+function showFilters() { $("filters").hidden = false; sigBox(); refresh(); roadmapNew(); }
+$("briefSelf").onclick = () => { $("briefOut").hidden = true; showFilters(); $("tInc").focus(); };
+/* ---------- find the best campaign: thorough research + an argued pick, shared with Copy Studio ---------- */
+const RH = () => ({ "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") });
+async function xapi(path, body) {
+  const r = await fetch(path, { method: "POST", headers: RH(), body: JSON.stringify(body) });
+  const js = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(js.error || "Error " + r.status);
+  return js;
+}
+let BEST = null;
+const startMode = () => document.querySelector('input[name="start"]:checked').value;
+function setStart(m) {
+  document.querySelector(`input[name="start"][value="${m}"]`).checked = true;
+  $("bestBox").hidden = m !== "best"; $("briefBox").hidden = m === "best";
+}
+document.querySelectorAll('input[name="start"]').forEach(r => r.onchange = () => setStart(startMode()));
+function bprog(key, state, text) {
+  let el = document.querySelector(`[data-bp="${key}"]`);
+  if (!el) { el = document.createElement("div"); el.dataset.bp = key; $("bestProg").append(el); }
+  el.className = "hint" + (state === "no" ? " err" : "");
+  el.innerHTML = (state === "run" ? `<span class="spin"></span> ` : state === "ok" ? "✓ " : "") + esc(text);
+}
+async function bestClient() {  // the client as saved, or saved now with the website typed here
+  const name = $("client").value.trim();
+  if (!name) { $("client").focus(); throw new Error("Write the client's name first."); }
+  const c = (await xapi("/api/clients", { action: "get", name })).client;
+  if (c?.website) return c;
+  const web = $("bestSite").value.trim();
+  if (!web) { $("bestWeb").hidden = false; $("bestSite").focus(); throw new Error("A new client: add their website, then press the button again."); }
+  return (await xapi("/api/clients", { action: "save", name, website: web, who: ls.get("gtm:who") })).client;
+}
+function applyCampaign(c, from) {
+  fillForm({ ...(c.lead_spec || {}), titles: { exclude: DEFAULT_EXCLUDE, match: "WORD", ...((c.lead_spec || {}).titles || {}) } });
+  $("campaign").value = c.name;
+  $("brief").value = `${c.name}: ${c.icp || ""}`;
+  $("note").value = `From the best-campaign research${from ? " (chosen in " + from + ")" : ""}: ${c.name}. ${c.why || ""}`.trim();
+  showFilters();
+}
+function renderBest() {
+  const ok = window.gtmBest.has(BEST);
+  $("bestGo").textContent = ok ? "Run the research again" : "Find the best campaign";
+  $("bestGo").className = ok ? "btn" : "btn primary";
+  window.gtmBest.render($("bestOut"), BEST, { useLabel: "Build the lead list for this campaign", onUse: async (c, k) => {
+    try { BEST.picked = await window.gtmBest.pick($("client").value.trim(), k, "Lead Search"); } catch {}
+    applyCampaign(c); renderBest();
+    $("bestNote").innerHTML = `✓ Filters filled from "${esc(c.name)}". Check them below. Copy Studio will write the copy for the same campaign.`;
+    $("filters").scrollIntoView({ behavior: "smooth", block: "start" });
+  } });
+}
+/* The client's shared research: show it, and on a new search apply the campaign already chosen (here or in Copy Studio). */
+async function loadBest(apply) {
+  const client = $("client").value.trim();
+  BEST = null; $("bestProg").innerHTML = ""; $("bestNote").textContent = "";
+  try { BEST = client ? await window.gtmBest.load(client) : null; } catch {}
+  renderBest();
+  const pc = window.gtmBest.picked(BEST);
+  if (apply && pc && !EDIT && !$("tInc").value.trim()) {
+    applyCampaign(pc, BEST.picked.from);
+    $("briefNote").innerHTML = `Filled from the campaign chosen${BEST.picked.from ? " in " + esc(BEST.picked.from) : ""}: <b>${esc(pc.name)}</b>.`;
+    setStart("brief");
+  } else if (window.gtmBest.has(BEST) && !EDIT && !pc) setStart("best");
+}
+$("bestGo").onclick = async () => {
+  const b = $("bestGo"), n = $("bestNote");
+  if (window.gtmBest.has(BEST) && !confirm("This client already has the research and a pick (shared with Copy Studio). Run it all again? It takes about 5 minutes.")) return;
+  b.disabled = true; $("bestProg").innerHTML = ""; n.textContent = "";
+  const t0 = Date.now(), tick = setInterval(() => { n.textContent = `${Math.floor((Date.now() - t0) / 60000)} min ${Math.round(((Date.now() - t0) / 1000) % 60)} s`; }, 1000);
+  try {
+    const c = await bestClient(); $("bestWeb").hidden = true;
+    const prof = [`CLIENT: ${c.name} · Website: ${c.website}`, c.notes && "CSM NOTES:\n" + c.notes, CTX?.context_md && "CLIENT CONTEXT (written by the team):\n" + CTX.context_md, CTX?.icp_md && "ICP BRIEF:\n" + CTX.icp_md,
+      $("brief").value.trim() && "WHAT THE CSM HAS IN MIND (a hint, not a constraint):\n" + $("brief").value.trim()].filter(Boolean).join("\n\n");
+    BEST = await window.gtmBest.run(c.name, { website: c.website, profile: prof, prog: bprog, who: ls.get("gtm:who") });
+    renderBest();
+  } catch (e) { n.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  finally { clearInterval(tick); b.disabled = false; }
+};
+
+/* The AI's company option -> what the Target companies page fills in (the shape of lib/targeting.py prefill). */
+function companyPrefill(o) {
+  const out = { label: o.label, signal: o.signal, why: o.why, source: o.source, rule: o.rule === "all" ? "all" : "any",
+                questions: (o.questions || []).filter(q => q.question).slice(0, 3) };
+  if (o.source === "jobs") {
+    const j = o.jobs || {};
+    out.jobs = { titles: j.titles || [], titles_not: j.titles_not || [], keywords: j.keywords || [], location: (j.location || []).length ? j.location : ["United States"],
+                 industries: j.industries || [], days: j.days || 30 };
+  }
+  if (o.source === "website") {
+    const a = o.aiark || {}, not = new Set((a.industries_not || []).map(x => x.toLowerCase())), inc = (a.industries || []).filter(x => !not.has(x.toLowerCase())), sp = {};
+    if (inc.length || not.size) sp.industry = { ...(inc.length && { include: inc }), ...(not.size && { exclude: a.industries_not }) };
+    if (a.us_only) sp.hq_location = { include: [{ continent: "North America", country: "United States" }] };
+    const emp = (a.employee_presets || []).filter(x => EMP.includes(x));
+    if (emp.length) sp.employees = { presets: emp };
+    if (a.revenue) sp.revenue = a.revenue;
+    out.aiark = sp;
+  }
+  if (o.source === "discolike") {
+    const d = o.discolike || {};
+    out.discolike = { domains: d.domains || [], icp_text: d.icp_text || "", phrases: d.phrases || [], country: (d.country || []).length ? d.country : ["US"],
+                      employee_range: d.employee_range || "", categories: [] };
+  }
+  return out;
+}
+function cleanSpec(sp) {
+  sp = sp || {};
+  sp.titles = { ...(sp.titles || {}), exclude: [...new Set([...DEFAULT_EXCLUDE, ...(sp.titles?.exclude || [])])], match: "WORD" };
+  ["department", "hq_location", "company_keywords", "person_location"].forEach(k => { if (!(sp[k]?.include || []).length) delete sp[k]; });
+  if (!(sp.industry?.include || []).length && !(sp.industry?.exclude || []).length) delete sp.industry;
+  if (sp.employees) sp.employees.presets = (sp.employees.presets || []).filter(x => EMP.includes(x));
+  if (!(sp.employees?.presets || []).length) delete sp.employees;
+  if (sp.seniority) sp.seniority.include = (sp.seniority.include || []).map(x => String(x).toLowerCase()).filter(x => SEN.includes(x));
+  if (!(sp.seniority?.include || []).length) delete sp.seniority;
+  if (!["10M+", "25M+"].includes(sp.revenue)) delete sp.revenue;
+  return sp;
+}
+const ROUTE = { people: "AI Ark people search", website: "AI Ark company search + a website check", jobs: "AI Ark job posts (companies hiring)", discolike: "Similar companies (DiscoLike)" };
+
+$("briefAi").onclick = async () => {
+  const client = $("client").value.trim(), brief = $("brief").value.trim(), b = $("briefAi");
+  if (!client) { $("client").focus(); $("briefNote").textContent = "Pick the client first."; return; }
+  if (!brief) { $("brief").focus(); $("briefNote").textContent = "Describe who you want to reach first."; return; }
+  b.disabled = true; $("briefNote").innerHTML = `<span class="spin"></span> Claude is picking the best way to find them and filling it in`;
+  let prompt = `You plan a lead list for Cymate, an outbound agency, from the CSM's brief. Pick the best way to find these people and fill in its filters.
+
+The people search is AI Ark. It filters on job titles, seniority, department, person location, company HQ location, headcount, revenue, industry, company keywords and time in the current role (so "new in the role" IS covered). Anything else about a company (hiring for a role right now, something it announced, adopted or launched, looking like a given customer) AI Ark can't filter on. Then the companies are picked FIRST with one of these, and the people search runs only on the companies that pass:
+- website: AI Ark company search (industries, headcount, revenue, US only) then 1 or 2 yes/no questions Claude answers from each company's website and news (best for "announced, adopted, launched or uses X"). Questions specific about what counts as yes, each with a short label.
+- jobs: AI Ark job posts, companies with a live post for a role (best for "hiring for X"). Titles as written on job posts, location as text (e.g. "United States"), industries as LinkedIn industry names, days = how recent (30 by default).
+- discolike: companies similar to a few domains (best for "lookalikes of our best customers"). Domains only from the brief or the context, never invented.
+Pick route "people" when AI Ark's own filters cover the brief. Pick a company route only when the brief has a signal AI Ark can't filter on.
+
+Always fill the PEOPLE search too (it runs either way):
+- Titles: 5 to 12 job titles as people write them on LinkedIn. Word Match.
+- Seniority only from: ${SEN.join(", ")}.
+- Headcount only from: ${EMP.join(", ")}. Revenue: "", "10M+" or "25M+".
+- Industry: LinkedIn industry names, 1 to 5, plus clear exclusions. Never the same industry in include and exclude.
+- Locations as {"continent", "country", "state"?}.
+- Company keywords only when industries can't describe the group.
+- When the brief names a group (e.g. "G2"), use that group from the PMF matrix or the ICP brief. The brief wins over the context where they disagree.
+- Never invent a fact; mark guesses in the note.
+
+Reply with JSON:
+{"campaign": "<short campaign name>", "route": "people|website|jobs|discolike", "why": "<one or two short sentences for the CSM: why this route>",
+ "people": {"titles": {"include": [], "exclude": []}, "seniority": {"include": []}, "department": {"include": []}, "person_location": {"include": [{"continent": "North America", "country": "United States"}]}, "hq_location": {"include": []}, "employees": {"presets": []}, "revenue": "", "industry": {"include": [], "exclude": []}, "company_keywords": {"include": []}},
+ "companies": {"label": "", "signal": "<the signal in a few words>", "source": "website|jobs|discolike|", "rule": "any|all",
+   "jobs": {"titles": [], "titles_not": [], "keywords": [], "location": [], "industries": [], "days": 30},
+   "aiark": {"industries": [], "industries_not": [], "us_only": true, "employee_presets": [], "revenue": ""},
+   "questions": [{"label": "", "question": ""}],
+   "discolike": {"domains": [], "icp_text": "", "phrases": [], "country": ["US"], "employee_range": ""}},
+ "note": "<for the reviewer, 3 to 6 short lines: why these filters, what to check, what to confirm>"}
+When the route is "people", leave the "companies" fields empty.
+
+CLIENT: ${client}
+
+CSM BRIEF:
+${brief}`
+    + (PMF ? `${NL}${NL}PMF MATRIX (${PMF.status}):${NL}${PMF.markdown.slice(0, 20000)}` : "")
+    + (CTX ? `${NL}${NL}CLIENT CONTEXT (${CTX.status}):${NL}${CTX.context_md.slice(0, 20000)}${NL}${NL}ICP BRIEF:${NL}${(CTX.icp_md || "(none)").slice(0, 8000)}` : "");
+  try {
+    if (window.gtmLinks) prompt = await window.gtmLinks.augment(prompt);
+    const r = await fetch("/api/claude", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify({ prompt, tier: "default", json: true }) });
+    const js = await r.json();
+    if (!r.ok) throw new Error(js.error || "Claude error " + r.status);
+    const out = js.json || {}, people = cleanSpec(out.people);
+    const route = ROUTE[out.route] && out.route !== "people" ? out.route : "people";
+    if (!$("campaign").value.trim()) $("campaign").value = out.campaign || "";
+    const keepSig = extraSpec.signal_job;
+    fillForm(people);
+    if (keepSig) extraSpec.signal_job = keepSig;
+    $("note").value = `From the brief: ${brief.slice(0, 300)}` + NL + (out.note || "");
+    const comp = route !== "people" ? companyPrefill({ ...(out.companies || {}), source: route, why: out.why }) : null;
+    const saved = { text: brief, campaign: $("campaign").value.trim(), route, why: out.why || "", spec: people, companies: comp, at: Date.now() };
+    const ss = window.gtmSession?.current;
+    if (ss && ss.client.toLowerCase() === client.toLowerCase()) window.gtmSession.update({ brief: saved, campaign: saved.campaign, who: ls.get("gtm:who") });
+    ls.set("gtm:brief:" + slugOf(client), JSON.stringify(saved));
+    $("briefOut").hidden = false;
+    $("briefOut").innerHTML = `<b>Best way: ${esc(ROUTE[route])}</b><p class="hint" style="margin:4px 0 0">${esc(out.why || "")}</p>`
+      + (comp ? `<p style="margin:6px 0 0">This needs the target companies picked first (${esc(comp.signal || comp.label || ROUTE[route])}). Then the people search runs only on the ones that pass. Both are filled in for you.</p>
+        <div class="row" style="margin-top:8px"><button class="btn primary sm" type="button" id="toCompanies">Pick the target companies →</button><button class="btn sm" type="button" id="skipCompanies">Skip: search people directly</button></div>`
+        : `<p style="margin:6px 0 0">AI Ark's filters cover this. The search below is filled in: check it in AI Ark with the payload on the right, change what's off, then copy it and send it for revision.</p>`);
+    if (comp) {
+      $("filters").hidden = true;
+      $("toCompanies").onclick = () => { ls.set("gtm:sigprefill", JSON.stringify({ client, campaign: saved.campaign, option: comp, people: saved.spec })); location.href = "/signals.html#new"; };
+      $("skipCompanies").onclick = () => { $("briefOut").querySelector(".row")?.remove(); showFilters(); };
+    } else showFilters();
+    $("briefNote").textContent = "";
+  } catch (e) { $("briefNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  b.disabled = false;
+};
+$("client").addEventListener("change", loadCtx);
+$("client").addEventListener("change", () => loadBest(true));
+$("client").addEventListener("change", loadChecks);
+
+/* Target companies: a search limited to the companies that passed a signal check (lib/signals.py), or a pointer to pick them */
+let CHECKS = [];  // finished Target companies checks for this client (lib/signals.py), newest first
+const SRCNAME = { jobs: "hiring (job posts)", aiark: "AI Ark companies", discolike: "similar companies (DiscoLike)", list: "your list" };
+async function loadChecks() {
+  const client = $("client").value.trim().toLowerCase();
+  CHECKS = [];
+  if (client) {
+    try {
+      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify({ action: "list", kind: "signals", limit: 50 }) });
+      CHECKS = ((await r.json()).jobs || []).filter(j => String(j.client).toLowerCase() === client);
+    } catch { CHECKS = null; }
+  }
+  // another client's companies never stay on this search
+  if (CHECKS && extraSpec.signal_job && !CHECKS.some(j => j.id === extraSpec.signal_job)) { delete extraSpec.signal_job; schedule(); }
+  CHECKS = CHECKS || [];
+  if (extraSpec.signal_job) { peopleFromCheck(extraSpec.signal_job); schedule(); }
+  sigBox();
+}
+function checkName(j) {
+  const qs = [...(j.questions || []), ...(j.fixed || [])].map(q => q.label).join(", ");
+  return `${j.campaign || j.id}: ${SRCNAME[j.source?.type] || "companies"}${qs ? `, ${qs}` : ""}`;
+}
+/* The company check keeps who to contact there: fill the people filters from it when they're still empty. */
+function peopleFromCheck(id) {
+  const j = CHECKS.find(x => x.id === id);
+  if (!j?.people?.titles || (spec().titles?.include || []).length) return;
+  fillForm({ ...spec(), ...j.people, titles: { exclude: DEFAULT_EXCLUDE, match: "WORD", ...(j.people.titles || {}) } });
+  extraSpec.signal_job = id;
+}
+function useCheck(id) { extraSpec.signal_job = id; peopleFromCheck(id); sigBox(); showFilters(); }
+function sigBox() {
+  const id = extraSpec.signal_job, cur = CHECKS.find(j => j.id === id);
+  const done = CHECKS.filter(j => j.status === "done" && j.id !== id), running = CHECKS.filter(j => j.status !== "done" && j.id !== id);
+  if (id) {
+    $("sigBox").innerHTML = `<b>Only the ${cur ? fmtN(cur.summary?.passing) + " " : ""}companies that passed ${esc(cur ? checkName(cur) : id)}</b>. <a href="/signals.html#${esc(id)}" target="_blank" rel="noopener">See them</a>
+      <p class="hint" style="margin:4px 0 0">The people filters below run only on these companies.</p>
+      <div class="row"><button class="btn sm" type="button" id="sigAll">Search all of AI Ark instead</button></div>`;
+  } else if (done.length) {
+    $("sigBox").innerHTML = `<b>Target companies ready for ${esc($("client").value.trim())}</b>
+      ${done.slice(0, 3).map(j => `<div class="row" style="margin-top:6px"><span>${fmtN(j.summary?.passing)} companies: ${esc(checkName(j))}</span>
+        <button class="btn sm" type="button" data-use="${esc(j.id)}">Search only these companies</button></div>`).join("")}
+      ${running.length ? `<p class="hint" style="margin:6px 0 0">Still running: ${running.map(j => `<a href="/signals.html#${esc(j.id)}">${esc(checkName(j))}</a>`).join(", ")}</p>` : ""}`;
+  } else {
+    $("sigBox").innerHTML = running.length
+      ? `<span class="hint">The target companies check is still running: ${running.map(j => `<a href="/signals.html#${esc(j.id)}">${esc(checkName(j))}</a>`).join(", ")}. Come back when it's done to search only those companies.</span>`
+      : `<span class="hint">Only want companies with a signal (hiring for a role, a new AI tool) or lookalikes of the client's best customers?
+         <a href="/signals.html#new">Pick the target companies first</a>, then come back.</span>`;
+  }
+  if ($("sigAll")) $("sigAll").onclick = () => { delete extraSpec.signal_job; sigBox(); schedule(); };
+  $("sigBox").querySelectorAll("[data-use]").forEach(b => b.onclick = () => useCheck(b.dataset.use));
+}
+
+function openEdit(s, mode) {
+  EDIT = s ? { id: s.id, mode } : null;
+  show("editView");
+  $("editTitle").textContent = !s ? "New search" : mode === "review" ? "Edit and approve" : "Change and send again";
+  $("submitBtn").textContent = mode === "review" ? "Approve with these changes" : EDIT ? "Save the changes as sent for revision" : "Save it as sent for revision";
+  $("editNote").hidden = !s?.review_note || mode === "review";
+  if (s?.review_note) $("editNote").textContent = `${s.reviewer}: ${s.review_note}`;
+  $("client").value = s?.client || ""; $("campaign").value = s?.campaign || ""; $("n").value = s?.n || 50;
+  $("client").disabled = $("campaign").disabled = mode === "review";
+  $("note").value = ""; $("apiPaste").value = ""; $("submitNote").textContent = "";
+  let pre = null;
+  if (!s) { try { pre = JSON.parse(localStorage.getItem("gtm:prefill") || "null"); localStorage.removeItem("gtm:prefill"); } catch {} }
+  if (pre) { $("client").value = pre.client || ""; $("campaign").value = pre.campaign || ""; $("note").value = pre.note ?? "From the Copy Studio brief"; }
+  let saved = null;  // the brief this client's companies were picked from: its people filters come back with them
+  if (pre?.spec?.signal_job) { try { saved = JSON.parse(ls.get("gtm:brief:" + slugOf(pre.client)) || "null"); } catch {} }
+  fillForm(s?.spec || (pre?.spec ? { ...(saved?.spec || {}), ...pre.spec, titles: { exclude: DEFAULT_EXCLUDE, match: "WORD", ...(saved?.spec?.titles || {}), ...(pre.spec.titles || {}) } } : { titles: { exclude: DEFAULT_EXCLUDE } }));
+  if (saved) $("note").value = `From the brief: ${(saved.text || "").slice(0, 300)}` + String.fromCharCode(10) + ($("note").value || "");
+  $("brief").value = saved?.text || "";
+  $("briefOut").hidden = true; $("briefNote").textContent = "";
+  $("briefBox").hidden = !!s;  // editing or reviewing a search: straight to the filters
+  $("filters").hidden = !(s || pre);
+  if (!s && !pre && !$("client").value) window.gtmSession.ready.then(ss => {  // the session's client
+    if (ss && !$("client").value) { $("client").value = ss.client; if (!$("campaign").value) $("campaign").value = ss.campaign || ss.brief?.campaign || ""; loadCtx(); loadChecks(); loadBest(true); }
+    // the session picked its target companies first: start limited to the ones that passed
+    const step = ss?.steps?.find(x => x.key === "companies");
+    if (ss?.signal_job_id && ss.companies_done && !extraSpec.signal_job && !s) {
+      const sig = ss.signal_job_id;
+      if (ss.brief?.spec) { fillForm(ss.brief.spec); $("brief").value = ss.brief.text || ""; }
+      extraSpec.signal_job = sig; showFilters();
+    }
+  });
+  sigBox(); refresh(); loadCtx(); loadChecks();
+  $("startBox").hidden = !!s;  // editing or reviewing a search: straight to the filters
+  if (!s) { setStart("brief"); loadBest(!pre); }
+  if (s) window.gtmRoadmap(mode === "review" ? "review" : "contacts", { companies: s.spec?.signal_job ? "done" : "skip" }); else roadmapNew();
+}
+
+/* ---------- routing ---------- */
+function show(id) { ["listView", "editView", "detailView"].forEach(v => $(v).hidden = v !== id); }
+function showDb(db) {
+  $("dbBanner").hidden = !db || db.shared;
+  if (db && !db.shared) $("dbBanner").textContent = "This server has no team database yet (DATABASE_URL), so searches are not kept between requests. Fine for a demo, not for real use.";
+}
+$("navNew").onclick = e => { e.preventDefault(); if (location.hash === "#new") openEdit(null); else location.hash = "new"; };
+function route() {
+  const h = location.hash.slice(1);
+  if (!h || h === "list") return showList();
+  if (h === "new") return openEdit(null);
+  return showDetail(h);
+}
+window.addEventListener("hashchange", route);
+fetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") }, body: JSON.stringify({ action: "list" }) })
+  .then(r => { if (r.status === 401) lock(); return r.json(); })
+  .then(js => { $("clientlist").innerHTML = (js.clients || []).map(x => `<option value="${esc(x.name)}">`).join(""); })
+  .catch(() => {});
+route();
+})();
+</script>
+</body></html>

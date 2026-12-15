@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cymate Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mohave:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<style>
+:root{--f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);padding:0 16px 48px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding-block:22px 0}
+header h1{font-size:24px}
+.lead{color:var(--muted);margin:2px 0 0;max-width:68ch}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;min-width:0}
+.panel h2{font-size:20px;margin-bottom:4px}
+.step-k{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin:14px 0 6px}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:0 0 4px}
+input[type=text]{width:100%;background:var(--sunk);border:1px solid var(--line);padding:8px 10px;min-width:0}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:12px;max-width:640px}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:640px}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--sunk);border:1px solid var(--line);padding:11px 14px;cursor:pointer}
+.task:hover{border-color:var(--muted)}
+.task:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.task input{margin:3px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.task b{display:block;font-size:15px}
+.task small{display:block;font-size:12.5px;color:var(--muted)}
+.task.sub{margin-left:28px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:9px 16px;cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.sess{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.sess:first-of-type{border-top:0}
+.sess b{font-size:15px}
+.prog{display:flex;gap:4px;flex-wrap:wrap}
+.prog span{font-size:11.5px;border:1px solid var(--line);padding:1px 7px;color:var(--muted)}
+.prog span.done{border-color:var(--good);color:var(--good)}
+.prog span.waiting{border-color:var(--warn);color:var(--warn)}
+.prog span.doing{border-color:var(--accent);color:var(--ink)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;flex-wrap:wrap}
+.item:first-of-type{border-top:0}
+.item:hover b{color:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid3,.two{grid-template-columns:1fr}.task.sub{margin-left:16px}.sess{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="/cymate.css"></head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cymate Engine</h1>
+  </header>
+  <p class="lead">Start a session for one client and tick what you're doing: one thing or several. Every step is laid out for you, saved for the team, and you can switch clients at any time.</p>
+
+  <section class="panel" id="start" aria-labelledby="startH">
+    <h2 id="startH">Start a session</h2>
+    <span class="step-k">1 · Who is it for</span>
+    <div class="grid3">
+      <div><label for="client">Client <span class="hint">(any client, new or saved)</span></label><input type="text" id="client" list="clientlist" autocomplete="off" placeholder="e.g. Clear-Tech" data-nolinks><datalist id="clientlist"></datalist></div>
+      <div><label for="web">Their website</label><input type="text" id="web" placeholder="e.g. clear-tech.com" data-nolinks></div>
+      <div><label for="camp">Campaign name <span class="hint">(each campaign keeps its own copy)</span></label><input type="text" id="camp" autocomplete="off" placeholder="e.g. Cannabis brands" data-nolinks></div>
+      <div><label for="who">Your name</label><input type="text" id="who" placeholder="e.g. Ana" data-nolinks></div>
+    </div>
+    <div class="grid3" style="margin-top:6px">
+      <div><label for="slk">Their Smartlead API key <span class="hint">(optional)</span></label><input type="password" id="slk" autocomplete="off" placeholder="Smartlead > Settings > API key" data-nolinks></div>
+      <div style="grid-column:span 2"><p class="hint" id="slkNote" style="margin:22px 0 0">Needed only to read their past campaigns, skip people they already emailed, and build the Smartlead campaign. You can add it later on the Client context page.</p></div>
+    </div>
+    <span class="step-k">2 · What are you doing <span class="hint" style="text-transform:none;letter-spacing:0">(tick any)</span></span>
+    <ul class="tasks" id="tasks" role="group" aria-label="What are you doing"></ul>
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="go">Start session</button><span class="hint" id="goNote"></span></div>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="contH">
+      <h2 id="contH">Continue a session</h2>
+      <div id="sessions"><p class="hint">Loading</p></div>
+    </section>
+    <section class="panel" aria-labelledby="revH">
+      <h2 id="revH">Lead searches sent for revision</h2>
+      <div id="pending"><p class="hint">Loading</p></div>
+    </section>
+  </div>
+</div>
+<script src="/session.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const H = () => ({ "Content-Type": "application/json", "x-gtm-key": ls.get("gtm:key") });
+const ago = t => { if (!t) return ""; const m = Math.round((Date.now() / 1000 - t) / 60); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+
+const TASKS = [
+  { id: "onboarding", title: "Onboarding", about: "A new client: the client context and the PMF matrix.", parent: true },
+  { id: "context", title: "Client context", about: "Their website and market research (Quick or Deep), plus any form, calls or notes, into one context the team works from.", sub: true },
+  { id: "pmf", title: "PMF matrix", about: "The groups and angles to test, and which tests to run first.", sub: true },
+  { id: "leads", title: "Lead list", about: "Build the AI Ark search, get it reviewed, export and verify the emails." },
+  { id: "copy", title: "Copies", about: "Short A, Short B and Medium in Copy Studio, tested on real leads, sent to the client." },
+  { id: "setup", title: "Smartlead setup", about: "A finished list and copy into a Smartlead draft campaign, to the SOP." },
+];
+$("tasks").innerHTML = TASKS.map(t => `<li><label class="task${t.sub ? " sub" : ""}"><input type="checkbox" data-t="${t.id}"><span><b>${esc(t.title)}</b><small>${esc(t.about)}</small></span></label></li>`).join("");
+const box = id => $("tasks").querySelector(`[data-t="${id}"]`);
+// for now only the copy can be done here (GTM_STAGES_ON in session.js); the other tasks are hidden
+TASKS.forEach(t => { const k = t.id === "onboarding" ? "context" : t.id;
+  if (!(window.GTM_STAGES_ON || []).includes(k)) box(t.id).closest("li").hidden = true; });
+if ((window.GTM_STAGES_ON || []).length === 1) box(window.GTM_STAGES_ON[0]).checked = true;
+box("onboarding").onchange = e => { box("context").checked = box("pmf").checked = e.target.checked; $("goNote").textContent = ""; };
+["context", "pmf"].forEach(k => box(k).onchange = () => {
+  const n = +box("context").checked + +box("pmf").checked;
+  box("onboarding").checked = n === 2; box("onboarding").indeterminate = n === 1; $("goNote").textContent = "";
+});
+["leads", "copy", "setup"].forEach(k => box(k).onchange = () => { $("goNote").textContent = ""; });
+const picked = () => ["context", "pmf", "leads", "copy", "setup"].filter(k => box(k).checked);
+$("who").value = ls.get("gtm:who");
+$("who").onchange = () => ls.set("gtm:who", $("who").value.trim());
+
+$("go").onclick = async () => {
+  const client = $("client").value.trim(), who = $("who").value.trim();
+  if (!client) { $("client").focus(); $("goNote").textContent = "Write the client's name."; return; }
+  const known = CLIENTS.find(c => c.name.toLowerCase() === client.toLowerCase());
+  const web = $("web").value.trim() || known?.website || "";
+  if (!web) { $("web").focus(); $("goNote").textContent = "Add their website: the research starts from it."; return; }
+  const tasks = picked();
+  if (!tasks.length) { $("goNote").textContent = "Tick at least one thing you're doing."; return; }
+  const campaign = $("camp").value.trim();
+  if (!campaign) { $("camp").focus(); $("goNote").textContent = "Name the campaign, so its copy is kept apart from the client's other campaigns."; return; }
+  if (!who) { $("who").focus(); $("goNote").textContent = "Write your name."; return; }
+  ls.set("gtm:who", who);
+  $("go").disabled = true;
+  try {
+    $("goNote").innerHTML = `<span class="spin"></span> Saving ${esc(client)}`;
+    const r = await fetch("/api/clients", { method: "POST", headers: H(), body: JSON.stringify({ action: "save", name: known?.name || client, website: web, smartlead_key: $("slk").value.trim(), who }) });
+    const sv = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(sv.error || "Couldn't save the client");
+    const s = await window.gtmSession.start({ client: sv.client.name, tasks, who, campaign });
+    location.href = s.steps[0].url;
+  } catch (e) { $("goNote").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("go").disabled = false; }
+};
+
+let CLIENTS = [];
+fetch("/api/clients", { method: "POST", headers: H(), body: JSON.stringify({ action: "list" }) })
+  .then(r => r.json()).then(js => { CLIENTS = js.clients || []; $("clientlist").innerHTML = CLIENTS.map(c => `<option value="${esc(c.name)}">`).join(""); }).catch(() => {});
+$("client").addEventListener("change", () => {
+  const c = CLIENTS.find(x => x.name.toLowerCase() === $("client").value.trim().toLowerCase());
+  if (c) { $("web").value = c.website || ""; $("slkNote").innerHTML = c.has_smartlead_key ? `<span class="ok">✓</span> A Smartlead key is saved for ${esc(c.name)}.` : "No Smartlead key saved for this client yet (optional)."; }
+  else $("slkNote").textContent = "A new client. The Smartlead key is optional: needed only for their past campaigns, skipping people they already emailed, and building the campaign.";
+});
+
+let SESS = [];
+function renderSessions() {
+  $("sessions").innerHTML = SESS.length ? SESS.map(s => `<div class="sess">
+      <div><b>${esc(s.client)}</b><div class="hint">${esc(s.journey_name)}${s.campaign ? " · " + esc(s.campaign) : ""}</div><div class="hint">${esc(s.updated_by || s.created_by)} · ${ago(s.updated_at)}</div></div>
+      <div class="prog">${s.steps.map(x => `<span class="${x.state}" title="${esc(x.label)}">${x.state === "done" ? "✓ " : ""}${esc(x.name)}</span>`).join("")}</div>
+      <div class="row"><a class="btn${s.next ? " primary" : ""}" href="${esc(s.next ? s.next.url : s.steps[0].url)}" data-s="${esc(s.id)}">${s.next ? "Continue" : "Open"}</a>
+        <button type="button" class="btn" data-del="${esc(s.id)}" aria-label="Delete the ${esc(s.client)} session">Delete</button></div></div>`).join("")
+    : `<p class="hint">No sessions yet. Start one above.</p>`;
+  $("sessions").querySelectorAll("[data-s]").forEach(a => a.onclick = () => window.gtmSession.use(a.dataset.s));
+  $("sessions").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    const s = SESS.find(x => x.id === b.dataset.del);
+    b.disabled = true;
+    try { if (await window.gtmSession.remove(s)) { SESS = SESS.filter(x => x.id !== s.id); renderSessions(); } }
+    catch (e) { alert(e.message); }
+    b.disabled = false;
+  });
+}
+window.gtmSession.list().then(js => { SESS = js.sessions || []; renderSessions(); })
+  .catch(e => { $("sessions").innerHTML = `<p class="hint">${esc(e.message)}</p>`; });
+
+fetch("/api/leads", { method: "POST", headers: H(), body: JSON.stringify({ action: "list", status: "pending" }) })
+  .then(r => r.json()).then(js => {
+    const s = js.searches || [];
+    $("pending").innerHTML = s.map(x => `<a class="item" href="/leads.html#${esc(x.id)}"><span><b>${esc(x.client)}</b> · ${esc(x.campaign || "no campaign name")}</span><span class="hint">${esc(x.created_by)} · ${(x.total || 0).toLocaleString("en-US")} match</span></a>`).join("")
+      || `<p class="hint">Nothing waiting.</p>`;
+  }).catch(() => { $("pending").innerHTML = `<p class="hint">Couldn't load.</p>`; });
+})();
+</script>
+</body></html>

@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#000000"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cymate Engine · Copy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Mohave:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<style>
+/* Layout: one column that reads top to bottom: your brief in, the angle, the two emails, tests, client review, chat. */
+:root{
+  --bg:#F3F5F6; --panel:#FFFFFF; --sunk:#EAEEF0; --ink:#15212A; --muted:#5A6873; --line:#D9E0E4;
+  --accent:#0E6B70; --accent-ink:#FFFFFF; --accent-soft:#DCEFEF;
+  --good:#2D7A4C; --good-soft:#E0F1E6; --warn:#9A6411; --warn-soft:#F7EBD3; --bad:#A53A2A; --bad-soft:#F6E0DB;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1519; --panel:#161E23; --sunk:#1C262C; --ink:#E4EBEE; --muted:#93A3AD; --line:#2A363D;
+  --accent:#4DB6BB; --accent-ink:#0B1A1C; --accent-soft:#183539;
+  --good:#6CC793; --good-soft:#163024; --warn:#E0AE57; --warn-soft:#33281A; --bad:#EE8C7B; --bad-soft:#3A1E19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1519; --panel:#161E23; --sunk:#1C262C; --ink:#E4EBEE; --muted:#93A3AD; --line:#2A363D;
+  --accent:#4DB6BB; --accent-ink:#0B1A1C; --accent-soft:#183539;
+  --good:#6CC793; --good-soft:#163024; --warn:#E0AE57; --warn-soft:#33281A; --bad:#EE8C7B; --bad-soft:#3A1E19; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;align-items:baseline;gap:10px;padding-block:18px 4px;flex-wrap:wrap}
+header.top h1{font-size:22px;letter-spacing:-.01em}
+.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.save{margin-left:auto;font-size:12px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step{font-family:var(--f-mono);font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px;line-height:18px}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input[type=text],select,textarea{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+textarea{resize:vertical;line-height:1.55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.55;cursor:default}
+.hint,.note{font-size:12.5px;color:var(--muted)}
+.err{color:var(--bad);font-size:13px}
+.agentblock .ok{color:var(--good)}
+.agentblock .warn{color:var(--warn)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:20px;padding:0 8px;border-radius:999px;background:var(--sunk);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.banner{border:1px solid var(--warn);background:var(--warn-soft);border-radius:var(--r);padding:12px 14px}
+.banner code{font-family:var(--f-mono);font-size:12px;background:var(--panel);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+.progress{display:flex;flex-direction:column;gap:6px}
+.progress div{display:flex;gap:8px;align-items:center;font-size:13px}
+.progress .ok::before{content:"✓";color:var(--good);font-weight:600;width:12px;display:inline-block}
+.progress .no::before{content:"–";color:var(--warn);font-weight:600;width:12px;display:inline-block}
+
+.fw{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fwname{font-family:var(--f-display);font-size:22px;font-weight:600}
+.fwslot{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.why{font-size:14px}
+.alts{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.alts b{color:var(--ink);font-weight:500}
+ul.tight{margin:4px 0 0;padding-left:18px}
+ul.tight li{margin:2px 0}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+details summary{cursor:pointer;font-weight:500;font-size:13px}
+pre.brief{white-space:pre-wrap;font-family:var(--f-mono);font-size:12.5px;background:var(--sunk);padding:10px 12px;border-radius:6px;margin:8px 0 0;overflow-wrap:anywhere}
+
+.versions{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.vbtn{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);background:var(--sunk);border-radius:4px;padding:0 7px;line-height:22px;cursor:pointer;color:var(--muted)}
+.vbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.vnote{font-size:12.5px;color:var(--muted);font-style:italic}
+.mail{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.mail .mh{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 10px;background:var(--sunk);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mail .mh b{font-size:12.5px}
+.mail .subj{border:none;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);font-weight:600}
+.mail textarea.body{border:none;border-radius:0;background:var(--panel);min-height:150px;font-size:14px}
+.mail .mf{padding:7px 10px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);align-items:center}
+.meter{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);margin-right:4px}
+.meter .over{color:var(--bad)}
+.iter{display:flex;flex-direction:column;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--sunk);white-space:pre-wrap;font-size:13.5px}
+.opt .small{font-size:12px;color:var(--muted);white-space:normal;margin-bottom:4px}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:10px;margin-top:10px}
+.test{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.test pre{white-space:pre-wrap;font-family:var(--f-body);font-size:13px;margin:0;overflow-wrap:anywhere}
+.fact{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.ctx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;font-size:13px}
+.ctx h3{font-size:12.5px;margin-bottom:4px}
+.fwgrid,.vargrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.fwcard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fwcard .fwname{font-size:17px}
+.len{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;padding:0 7px;line-height:20px;border-radius:4px;color:var(--accent-ink)}
+.len-short{background:var(--warn)}
+.len-medium{background:var(--accent)}
+.len-long{background:var(--good)}
+.variant{border:1px solid var(--line);border-radius:var(--r);min-width:0;display:flex;flex-direction:column}
+.variant .mail{margin:10px 10px 0}
+.vhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}
+.vhead select{width:auto;margin-left:auto;padding:3px 6px;font-size:12.5px}
+.vfoot{display:flex;flex-direction:column;gap:8px;padding:10px;margin-top:auto}
+.wrap{max-width:1180px}
+details.fold{padding:0}
+details.fold>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--f-display);font-weight:600;font-size:15px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"Show";margin-left:auto;font-family:var(--f-body);font-weight:500;font-size:12.5px;color:var(--accent)}
+details.fold[open]>summary::after{content:"Hide"}
+details.fold>summary .note{font-family:var(--f-body);font-weight:400}
+details.fold>.inner{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0}
+.fields>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.fields>div:last-child{border-bottom:none}
+.fields dt{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em;padding-top:2px}
+.fields dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:600px){.fields>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.pers{margin:10px 10px 0;border:1px dashed var(--accent);border-radius:6px;padding:9px 11px;font-size:13px;background:var(--accent-soft)}
+.pers code{font-family:var(--f-mono);font-size:12px}
+.pers .ex{margin-top:6px;white-space:pre-wrap}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;margin-bottom:10px}
+.msg{padding:9px 12px;border-radius:8px;white-space:pre-wrap;font-size:13.5px;max-width:85%;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.msg.ai{align-self:flex-start;background:var(--sunk);border:1px solid var(--line)}
+.agentblock{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:6px;padding:10px}
+details.pers>summary{cursor:pointer}
+.msg .applied{display:block;margin-top:6px;font-size:12px;color:var(--good)}
+.rvsteps{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:12px}
+.rvsteps .drop{border:1px dashed var(--line);padding:12px;text-align:center;font-size:13px;cursor:pointer}
+.rvsteps .drop.on{border-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+.seg label{position:relative;margin:0;padding:5px 12px;cursor:pointer;font-size:13px;border-left:1px solid var(--line)}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{color:var(--muted,inherit);opacity:.75}
+.seg label:hover{opacity:1}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink);font-weight:700;opacity:1}
+.seg label:has(input:checked)::before{content:"✓";margin-right:6px}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+</style>
+<link rel="stylesheet" href="/cymate.css">
+<script src="/session.js"></script>
+<script src="/best.js"></script>
+
+<div class="wrap">
+  <header class="top"><h1>Copy</h1><a href="/" style="font-size:13px">Home</a><a href="/context.html" style="font-size:13px">Client context</a><a href="/leads.html" style="font-size:13px">Lead Search</a><button class="btn ghost" id="lockBtn" style="margin-left:8px" hidden>Sign out</button><span class="save" id="save" aria-live="polite"></span><button class="btn ghost" id="resetBtn" type="button" title="Clear this client's copy and start fresh (a backup is kept)" hidden>Start over</button></header>
+
+  <div id="bridgeBanner" class="banner" hidden>
+    <b>The Cymate Engine server didn't answer.</b> <span class="note">Smartlead and the research run on this site's server. Check the team password, or try again in a minute.</span>
+  </div>
+
+  <section class="panel" id="gate" hidden>
+    <h2>Team password</h2>
+    <p class="note">This site reads client data from Smartlead and the web, so it is for the Cymate team only.</p>
+    <div class="row"><input id="gateKey" type="password" autocomplete="current-password" style="flex:1;min-width:0" placeholder="Password"><button class="btn primary" id="gateGo">Enter</button></div>
+    <div class="note" id="gateNote"></div>
+  </section>
+
+  <section class="panel" id="mainPanel">
+    <h2><span class="step">1</span>Your campaign</h2>
+    <label for="client">Client <span class="note">(any client: new ones are researched from their website)</span></label>
+    <input type="text" id="client" list="clientlist" autocomplete="off" placeholder="e.g. CipherData">
+    <datalist id="clientlist"></datalist>
+    <label for="camp" style="margin-top:10px;display:block">Campaign <span class="note">(each campaign keeps its own copy: type a new name, or pick an earlier one)</span></label>
+    <input type="text" id="camp" list="camplist" autocomplete="off" placeholder="e.g. Cannabis brands" data-nolinks>
+    <datalist id="camplist"></datalist>
+    <div id="cwebBox" hidden><label for="cweb">Their website <span class="note">(a new client: the research starts here)</span></label><input type="text" id="cweb" placeholder="e.g. acme.com" data-nolinks></div>
+    <div class="note" id="sourceNote" hidden style="margin:10px 0;padding:8px 10px;border-radius:6px;background:var(--accent-soft);color:var(--ink)"></div>
+    <div class="note" id="ctxNote" hidden style="margin:10px 0;padding:8px 10px;border:1px solid var(--line)"></div>
+    <div class="modes" role="radiogroup" aria-label="How to start">
+      <label class="mode"><input type="radio" name="start" value="brief" checked><span><b>I have a brief</b><span class="note">Describe the campaign you want to run. Fast.</span></span></label>
+      <label class="mode"><input type="radio" name="start" value="best"><span><b>Find the best campaign</b><span class="note">Thorough research of the client and its market, then the campaign to run first, with the reasoning. About 5 to 7 minutes.</span></span></label>
+    </div>
+    <div id="bestBox" hidden>
+      <div class="note">Runs the deepest research (15 to 20 web searches: the client, competitors, reviews and forums in the buyers' words, job posts, timing triggers, sourced numbers), reads the client context and their past Smartlead campaigns, then argues which campaign to run first and why, against two alternatives.</div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="bestGo" type="button">Find the best campaign</button><span class="note" id="bestNote"></span></div>
+      <div class="progress" id="bestProg" style="margin-top:8px"></div>
+      <div id="bestOut"></div>
+    </div>
+    <div id="briefBox">
+    <label for="ask">Brief: the campaign you want to run</label>
+    <textarea id="ask" rows="6" placeholder="e.g. Security leaders at US fintechs (200 to 2,000 employees). Offer: the AI SOC analyst on top of their SIEM and EDR. Goal: book a meeting. They just did Black Hat, use the under 5 minute response proof."></textarea>
+    <label class="row" style="margin-top:10px;font-weight:400;gap:6px"><input type="checkbox" id="withLeads" checked style="width:auto"> Also show the copy on 3 matching leads from AI Ark (about 5 AI Ark credits; filling the copy costs nothing)</label>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="go">Build the copy</button><span class="note" id="goNote"></span></div>
+    <div id="ckGate" class="pers" hidden style="margin-top:12px"></div>
+    </div>
+    <div class="progress" id="progress" style="margin-top:10px"></div>
+    <div class="note" id="toLeads" style="margin-top:10px" hidden></div>
+  </section>
+
+  <section class="panel" id="fwPanel" hidden></section>
+  <details class="panel fold" id="srcPanel" hidden></details>
+  <section class="panel" id="copyPanel" hidden></section>
+  <section class="panel" id="testPanel" hidden></section>
+  <section class="panel" id="reviewPanel" hidden></section>
+  <section class="panel" id="chatPanel" hidden></section>
+</div>
+
+<script src="/links.js"></script>
+<script>
+/* Cymate Engine: the same page as the Copy Studio artifact, with the artifact runtime replaced by this site's API.
+   mcp.callTool -> /api/tool (Airtable, Smartlead, AI Ark, server side), sample -> /api/claude (Claude Opus 5.5). */
+(() => {
+  const KEY = "gtm:key";
+  const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
+  async function post(path, body) {
+    let r;
+    try { r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": getKey() }, body: JSON.stringify(body) }); }
+    catch (e) { throw { code: "server_unavailable", message: "The server didn't answer. Check your connection and try again." }; }
+    let js = {}; try { js = await r.json(); } catch {}
+    if (r.status === 401) { window.gtmLock && window.gtmLock("That password didn't work."); throw { code: "not_granted", message: js.error || "Wrong team password." }; }
+    if (!r.ok) throw { code: js.code || (r.status === 504 ? "server_unavailable" : "tool_error"), message: js.error || ("Server error " + r.status) };
+    return js;
+  }
+  const mcp = { async callTool(server, tool, input) { const js = await post("/api/tool", { tool, input }); return { payload: js.payload }; } };
+  const tierOf = o => (o && o.modelTier) || "default";
+  const withLinks = async p => window.gtmLinks ? window.gtmLinks.augment(p) : p;  // links typed in any box are read (public/links.js)
+  // Cost: the ~20KB Cymate rules inside a prompt are sent as their own block, which the server caches (repeat calls ~0.1x).
+  const lift = p => {
+    const R = (typeof rules === "string" && rules) ? rules.slice(0, 20000) : "";
+    if (typeof p === "string" && R.length > 3000 && p.includes(R)) {
+      let q = p.split(R).join("(the CYMATE WRITING RULES are in the system prompt: follow them)"), sys = R;
+      // the "what every email must do" block is the same in every call too: cached with the rules
+      if (typeof MUST === "string" && MUST.length > 500 && q.includes(MUST)) { q = q.split(MUST).join("(WHAT EVERY EMAIL MUST DO is in the system prompt: follow it)"); sys = R + "\n\n" + MUST; }
+      return { prompt: q, system: sys };
+    }
+    return Array.isArray(p) ? { messages: p } : { prompt: p };
+  };
+  const sample = async (prompt, o) => ({ text: (await post("/api/claude", { ...lift(await withLinks(prompt)), tier: tierOf(o) })).text });
+  sample.json = async (prompt, o) => (await post("/api/claude", { ...lift(await withLinks(prompt)), tier: tierOf(o), json: true })).json;
+  /* db -> /api/docs: Copy Studio saves go to the team database, so every CSM sees the same work. */
+  const who = () => { try { return localStorage.getItem("gtm:who") || ""; } catch { return ""; } };
+  const db = { doc: path => ({
+    async get() { const js = await post("/api/docs", { action: "get", path }); return { exists: !!js.exists, data: () => js.data }; },
+    async set(data) { await post("/api/docs", { action: "set", path, data, who: who() }); } }) };
+  window.claude = { use: async n => n === "mcp" ? mcp : n === "sample" ? sample : n === "db" ? db : Promise.reject({ code: "capability_disabled" }) };
+  window.gtmHasKey = () => !!getKey();
+  window.gtmSetKey = k => { try { localStorage.setItem(KEY, k); } catch {} };
+  window.gtmClearKey = () => { try { localStorage.removeItem(KEY); } catch {} };
+})();
+</script>
+<script>
+(() => {
+const BR = "host:cymate_copy";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "untitled";
+/* One saved studio per client AND campaign (studios/<client>--<campaign>); copy from before campaigns had names stays at
+   studios/<client> and shows as LEGACY. The same keys as lib/store.py: studio_doc. */
+const LEGACY = "Earlier copy (no campaign name)";
+const studioKey = (c, camp) => !camp || camp === LEGACY ? slug(c) : slug(c).slice(0, 40) + "--" + slug(camp).slice(0, 37);
+const idxPath = c => "studios/" + slug(c).slice(0, 40) + "---index";
+let CAMPS = [];  // this client's campaign names, newest first
+async function loadCamps(client) {
+  CAMPS = [];
+  if (db) {
+    try { const d = await db.doc(idxPath(client)).get(); if (d.exists) CAMPS = (d.data().campaigns || []).filter(Boolean); } catch {}
+    try { const d = await db.doc("studios/" + slug(client)).get(); if (d.exists && (d.data().variants || []).length) CAMPS.push(LEGACY); } catch {}
+  }
+  $("camplist").innerHTML = CAMPS.map(c => `<option value="${esc(c)}">`).join("");
+}
+async function indexCamp() {
+  if (!db || !S.campaign || S.campaign === LEGACY || CAMPS.some(c => c.toLowerCase() === S.campaign.toLowerCase())) return;
+  CAMPS = [S.campaign, ...CAMPS];
+  try { await db.doc(idxPath(S.client)).set({ client: S.client, campaigns: CAMPS.filter(c => c !== LEGACY) }); } catch {}
+  $("camplist").innerHTML = CAMPS.map(c => `<option value="${esc(c)}">`).join("");
+}
+/* The two variations every campaign gets (Medium dropped Dec 8: short wins) (Wesley, Nov 18). No frameworks are shown or chosen. */
+const VARS = [
+  { id: "A", tag: "SHORT A", len: "SHORT", name: "Pain, what it costs, outcome",
+    shape: `Hey {{first_name}}, not sure if <PAIN: the one result they're missing, in their words>.
+
+<WHAT IT COSTS THEM: one or two short sentences about THEIR world, still about the pain: how it shows up week to week, what it's costing them. Uses "you" and "your". No mention of us yet.>
+
+We've helped <CASE STUDY> <OUTCOME, said as what THEY get> with <WHAT WE DO, max 5 words>. <one soft ask>` },
+  { id: "B", tag: "SHORT B", len: "SHORT", name: "Pain and outcome in one line",
+    shape: `Hey {{first_name}}, not sure if <PAIN>, but we've helped <CASE STUDY> <OUTCOME, what they get> with <WHAT WE DO, max 5 words>.
+
+<one line back on THEIR side: what that would mean for them, in their words>
+
+Would love to get your thoughts on it, if you're open to connecting?` },
+];
+const LIMIT = { SHORT: 80, MEDIUM: 100 };  // Wesley, Nov 30: short beats medium; keep the medium tight too
+const FU_LIMIT = [50, 40];
+/* How many follow ups the campaign sends: the CSM picks 1 or 2 in the checklist (2 by default), saved per client. */
+const fuN = () => { const n = +(S.fuN || S.ck?.followups || savedChecklist()?.followups || 2); return n === 1 ? 1 : 2; };
+const fuWord = () => fuN() === 1 ? "the follow up" : "the two follow ups";
+const fuJson = () => fuN() === 1 ? '[{"delay_days": 3, "body": "..."}]' : '${fuJson()}';
+const fuSeg = (name, n) => `<div class="seg" role="radiogroup" aria-label="How many follow ups">${[1, 2].map(k => `<label><input type="radio" name="${name}" value="${k}" ${k === n ? "checked" : ""}>${k} follow up${k > 1 ? "s" : ""}</label>`).join("")}</div>`;
+/* Bump RULES_VERSION whenever the writing rules or prompts change: campaigns built before it get a 'rebuild' warning. */
+const RULES_VERSION = "2026-12-10-teams-not-you";
+/* Static copy (no Octave, no per-lead AI): the only merge fields the copy may use. */
+const MERGE_OK = ["first_name", "company_name", "title", "city", "sender_first_name"];
+const MERGE_RULE = `MERGE FIELDS: this copy is STATIC. Every lead in the campaign gets the same words; only these merge fields change per lead: {{first_name}}, {{company_name}}, {{title}}, {{city}} (and {{sender_first_name}} for the sender). Never use {{personalization}} or any other merge field, and never write a line that only fits one company: every sentence must be true for every lead in the campaign's segment. Use {{title}} and {{city}} only where the sentence still reads naturally when they're filled (e.g. "most {{title}}s we talk to", "teams in {{city}}"), and use each at most once.`;
+const badMerge = t => [...new Set([...String(t || "").matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map(m => m[1].trim().toLowerCase()).filter(x => !MERGE_OK.includes(x)))];
+const stale = () => !!(S.plan && S.rulesVer !== RULES_VERSION);
+const staleHtml = () => stale() ? `<div class="pers" style="border-color:var(--bad,#c0392b)"><span class="chip bad">built with older rules</span> This copy was written before the latest Cymate rules (Wesley's Nov 30 notes: the pain as what they lose, proof as the result number, shorter emails). Click <b>Build the copy</b> again to rebuild it before testing or sending.</div>` : "";
+const MIN_SCORE = 8;  // conversational floor (Wesley): rewrite until the tone check gives 8/10 or more
+/* The problem statement each variation A/B tests (Wesley, Nov 20): Short A problem 1, Short B problem 2. */
+/* Wesley, Dec 2: pain and outcome, not what we do. "Not sure if PAIN, but we('ve helped CASE STUDY) OUTCOME with WHAT WE DO." */
+const coreOf = v => { const P = S.plan || {}, p = probFor(v) || {}, c = P.core || {};
+  return { pain: p.problem || "", outcome: p.outcome || c.outcome || "", what: String(c.what_we_do || "").trim().replace(/^(with|by|through|using)\s+/i, ""), cs: v?.id === "M" ? "" : (c.case_study || "") }; };
+const coreLine = v => { const k = coreOf(v); if (!k.pain || !k.outcome) return "";
+  return `Not sure if ${k.pain}, but ${k.cs ? `we've helped ${k.cs}` : "we"} ${k.outcome}${k.what ? ` with ${k.what}` : ""}.`; };
+const CORE_RULE = `PAIN FIRST (Wesley, Dec 2, the most important rule): the very first sentence after "Hey {{first_name}}," is THEIR PAIN ("not sure if ..."). Nothing comes before it: no sender intro ("Jo from 11 Agency here"), no "we haven't met", no "figured this might be relevant since", no fact about their tools or company, no mention of the client. Most of the email is about the reader: their pain, what it costs them, what they'd get. Then how we help, said as what teams like theirs got ("we help teams get more repeat orders", never "we help you" or "we'll get you": we show what we did for others, we don't promise the reader). What we do comes last and gets at most five words. At most TWO sentences in the whole email are about us (we, our, the client's name). The OUTCOME is a result THEY get, ideally with a number ("more repeat orders", "an extra 30k a month from email", "20 to 40 meetings a month"); "we take it off your plate", "we handle it", "done for you", "we run it for you" are NOT outcomes, they're what we do: never use them. PAIN AND OUTCOME, NOT WHAT WE DO: the email sells the pain and the outcome and barely mentions what the client does. The core line is "Not sure if [PAIN], but we [OUTCOME] with [WHAT WE DO]" or, with a case study, "Not sure if [PAIN], but we've helped [CASE STUDY] [OUTCOME] with [WHAT WE DO]". PAIN is ONE result they're missing (not enough repeat orders, not enough meetings, running sales themselves), never an action (skipping weekly emails) and never two pains. OUTCOME is what the client gets people, with a number when the brief has one, and it answers the pain. WHAT WE DO is one to five words ("with outbound", "with email flows") and appears nowhere else: never a list of services ("we warm domains, build lists, write emails"), never a how-it-works sentence ("we plan, design and send them a month ahead"). Reword the core line so it reads naturally, but keep its four parts and keep what-we-do to five words. THE OFFER (Wesley, Dec 2: "for every client we just need these variables with an actual number"): the outcome WITH ITS REAL NUMBER is the offer. Say it plainly and concretely ("20 to 40 meetings a month", not "more meetings"), make it big enough to matter to a company that can afford the client, and say the SAME offer, with the same number, in every email of the sequence. No clever angles on top: the pain, the offer, the proof, the ask. Never invent a number: if there is no real one, write the outcome without it.`;
+/* Wesley's ship checklist: if all of it is there, the copy ships. Octave was a personalization layer, not copy. */
+const NUM = /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|hundred|thousand|million|double[ds]?|twice|triple[ds]?|half)\b/i;
+function checklist() {
+  const P = S.plan || {}, c = P.core || {}, ps = (P.problems || []).slice(0, 2);
+  const what = String(c.what_we_do || "").trim(), wn = what.split(/\s+/).filter(Boolean).length;
+  const outs = ps.map(x => x.outcome || x.fix || c.outcome || "");
+  const items = [
+    { k: "Pain", ok: ps.length > 0 && ps.every(x => (x.problem || "").trim()), why: "each email needs the result the reader is missing" },
+    { k: "Outcome with a real number", ok: outs.length > 0 && outs.every(o => NUM.test(o)), why: "every outcome needs an actual number (e.g. 20 to 40 meetings a month)" },
+    { k: "What we do", ok: wn >= 1 && wn <= 5, why: wn > 5 ? `${wn} words: keep it to 5` : "one to five words" },
+    { k: "Case study", ok: !!String(c.case_study || "").trim(), optional: true, why: "optional" },
+  ];
+  return { items, ship: items.every(i => i.ok || i.optional) };
+}
+const savedChecklist = () => (CLIENTS.find(x => x.name.toLowerCase() === (S.client || "").toLowerCase()) || {}).checklist || {};
+const probFor = v => { const ps = S.plan?.problems || []; const i = VARS.findIndex(x => x.id === v.id); return ps[i] || ps[0] || null; };
+const probText = v => { const p = probFor(v); return p ? `${p.problem}${p.outcome || p.fix ? ` -> outcome: ${p.outcome || p.fix}` : ""}` : ""; };
+const lenOf = v => v.len || (v.tag === "MEDIUM" ? "MEDIUM" : "SHORT");
+const nameOf = v => (VARS.find(x => x.id === v.id) || {}).name || v.tag;
+const BANNED = /\b(leverag\w*|synerg\w*|solutions?|streamlin\w*|optimi[sz]\w*|robust|seamless\w*|revolutionary|game.?changer|cutting.?edge|best.in.class|leading provider|unlock\w*|empower\w*|elevat\w*|holistic|ecosystem|scalable|transform\w*|journey|common thread|move the needle|impressive|amazing|awesome|incredible|impactful|hope this (email )?finds you)\b/gi;
+const SPAM = /[$€£]|!{2,}|\b\d+% off\b|\b(?:free|risk[ -]free|no cost|at no cost|no obligation|no strings attached|bonus|gift|prize|winner|congratulations|cash|make money|extra income|earn|profits?|cheap|discount|lowest price|best price|special offer|exclusive (?:deal|offer)|limited time|act now|urgent|hurry|last chance|expires?|don'?t miss|today only|order now|buy now|click (?:here|below)|sign up|subscribe|apply now|call now|guarantee[ds]?|no risk|satisfaction|double your|triple your|skyrocket|miracle|unbelievable|once in a lifetime|opportunity|this (?:is|isn'?t) (?:not )?spam|dear friend|you'?ve been selected|verify your|password)\b/gi;  // spam trigger words (writing-rules.md, Spam words)
+const GENERIC = /\b(?:buyers?|end users?|prospects|stakeholders)\b/gi;  // vague words for the people they serve: use their industry's word
+let mcp = null, sample = null, db = null, bridgeOk = null, rules = null, CLIENTS = [];
+let S = blank("");
+function blank(client) { return { client, ask: "", ctx: null, plan: null, variants: [], fu: { versions: [], current: 0 }, leads: [], tests: [], chat: [], prefs: [], doc: null, updated: 0 }; }
+const curFU = () => (S.fu?.versions?.[S.fu.current]?.followups) || [];
+function pushFU(followups, by, note, review) { S.fu = S.fu || { versions: [], current: 0 }; S.fu.versions.push({ followups, by, note: note || "", review: review || null, at: Date.now() }); S.fu.current = S.fu.versions.length - 1; }
+
+/* ---------- capabilities ---------- */
+window.gtmLock = msg => { $("gate").hidden = false; $("mainPanel").hidden = true; $("lockBtn").hidden = true; $("gateNote").textContent = msg || ""; };
+$("gateGo").onclick = async () => {
+  const k = $("gateKey").value.trim(); if (!k) return;
+  window.gtmSetKey(k); $("gateNote").innerHTML = `<span class="spin"></span> Checking`;
+  try { await mcp.callTool(BR, "copy_rules", {}); $("gate").hidden = true; $("mainPanel").hidden = false; $("lockBtn").hidden = false; loadClients(); }
+  catch (e) { if (e.code !== "not_granted") $("gateNote").textContent = errText(e); }
+};
+$("gateKey").addEventListener("keydown", e => { if (e.key === "Enter") $("gateGo").click(); });
+$("lockBtn").onclick = () => { window.gtmClearKey(); window.gtmLock(""); };
+async function boot() {
+  if (!window.gtmHasKey()) {  // no saved password: the site may be open; only show the gate if the server asks for one
+    const [m, s] = await Promise.all(["mcp", "sample"].map(n => claude.use(n))); mcp = m; sample = s;
+    try { await mcp.callTool(BR, "copy_rules", {}); } catch (e) { if (e.code === "not_granted") return; }
+  }
+  $("lockBtn").hidden = !window.gtmHasKey();
+  const [m, s, d] = await Promise.all(["mcp", "sample", "db"].map(n => claude.use(n).catch(() => null)));
+  mcp = m; sample = s; db = d;
+  if (!sample) $("goNote").innerHTML = `<span class="err">Claude isn't available. Reload the page.</span>`;
+  if (!mcp) setBridge(false); else loadClients();
+  let last = null, lastCamp = ""; try { last = localStorage.getItem("studio:last"); lastCamp = localStorage.getItem("studio:lastcamp") || ""; } catch {}
+  const q = new URLSearchParams(location.search), sid = q.get("search"), qc = q.get("client");
+  if (sid) {  // a lead list with leads: tests use them; without leads yet, just open the client
+    try { return await useSearch(sid); } catch {}
+  }
+  const ss = await window.gtmSession.ready;
+  const client = qc || ss?.client || last;
+  const same = c => String(c || "").toLowerCase() === String(client || "").toLowerCase();
+  const camp = q.get("campaign") || (ss ? (same(ss.client) ? ss.campaign || "" : "") : (same(last) ? lastCamp : ""));
+  if (client) { $("client").value = client; await loadStudio(client, camp); }
+  const qask = q.get("ask");  // a campaign picked on the Client context page (the research's 3 recommendations)
+  if (client && qask && !S.ask) { S.ask = qask; $("ask").value = qask; touch(); }
+  if (qask) history.replaceState(null, "", location.pathname + "?client=" + encodeURIComponent(client || ""));
+}
+function setBridge(ok) { bridgeOk = ok; $("bridgeBanner").hidden = ok !== false; }
+async function bridge(tool, input) {
+  if (!mcp) throw { code: "server_not_connected" };
+  try { const r = await mcp.callTool(BR, tool, input || {}, { cache: false }); setBridge(true); return r.payload; }
+  catch (e) { if (["server_not_connected", "not_granted", "capability_disabled", "server_not_found"].includes(e.code)) setBridge(false); throw e; }
+}
+function errText(e) {
+  const m = { server_not_connected: "The Cymate Engine server didn't answer.", not_in_manifest: "Not allowed.",
+    not_granted: "Wrong team password.", rate_limited: "Too many Claude calls right now. Try again in a minute.",
+    invalid_json: "Claude's answer came back in the wrong format. Try again.", server_unavailable: "The bridge didn't answer in time. Try again.", cancelled: "Cancelled." };
+  if (!e) return "Unknown error";
+  if (e.code === "tool_error") return e.message || "The bridge reported an error.";
+  return m[e.code] || e.message || String(e);
+}
+async function loadClients() {
+  try { const r = await bridge("list_clients"); CLIENTS = r.details || []; $("clientlist").innerHTML = (r.clients || []).map(c => `<option value="${esc(c)}">`).join(""); } catch {}
+}
+
+/* ---------- persistence: one document per client ---------- */
+let saveTimer = null;
+function touch() { S.updated = Date.now(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1000); $("save").textContent = "Unsaved changes"; }
+async function save() {
+  if (!S.client || !S.campaign) return;  // nothing is saved until the campaign has a name
+  const key = studioKey(S.client, S.campaign);
+  const body = JSON.parse(JSON.stringify(S));
+  body.variants = body.variants.map(v => ({ ...v, options: undefined, versions: v.versions.slice(-12), current: Math.min(v.current, Math.min(v.versions.length, 12) - 1) }));
+  try { localStorage.setItem("studio:last", S.client); localStorage.setItem("studio:lastcamp", S.campaign); localStorage.setItem("studio:" + key, JSON.stringify(body)); } catch {}
+  if (db) { try { await db.doc("studios/" + key).set(body); await indexCamp(); $("save").textContent = "Saved for the team"; } catch { $("save").textContent = "Saved on this device"; } }
+  else $("save").textContent = "Saved on this device";
+}
+/* Start over: this client's copy is cleared here and for the team. The server keeps a backup (trash/studios/...). */
+$("resetBtn").onclick = async () => {
+  if (!S.client || !S.campaign || !confirm(`Clear the ${S.campaign} copy for ${S.client} and start fresh?\n\nThe two emails, follow ups, comments and test emails go. A backup is kept on the server.`)) return;
+  clearTimeout(saveTimer);
+  try { await fetch("/api/docs", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() }, body: JSON.stringify({ action: "clear", path: "studios/" + studioKey(S.client, S.campaign), who: (() => { try { return localStorage.getItem("gtm:who") || ""; } catch { return ""; } })() }) }); } catch {}
+  try { localStorage.removeItem("studio:" + studioKey(S.client, S.campaign)); } catch {}
+  const c = S.client, k = S.campaign; S = blank(c); S.campaign = k; $("ask").value = ""; $("progress").innerHTML = ""; renderAll(); $("save").textContent = "Cleared";
+};
+function migrate(d) {  // saves from the framework version start fresh (the copy is kept nowhere else)
+  if (d && Array.isArray(d.variants) && d.variants.some(v => !v.id)) { d.variants = []; d.plan = null; d.tests = []; }
+  if (d && !d.variants) d.variants = [];
+  if (d && !d.fu) {  // v9 saves kept follow ups per variation: take the first one's as the shared pair
+    const f = d.variants.map(v => (v.versions[v.current] || {}).followups).find(x => x && x.length);
+    d.fu = { versions: f ? [{ followups: f, by: "Earlier draft", at: Date.now() }] : [], current: 0 };
+  }
+  return d;
+}
+async function loadStudio(client, camp) {
+  camp = String(camp || "").trim();
+  await loadCamps(client);
+  camp = CAMPS.find(c => c.toLowerCase() === camp.toLowerCase()) || camp;
+  $("camp").value = camp;
+  let data = null;
+  if (camp) {  // no campaign name: a blank studio, never another campaign's copy
+    const key = studioKey(client, camp);
+    if (db) { try { const d = await db.doc("studios/" + key).get(); if (d.exists) data = d.data(); } catch {} }
+    if (!data) { try { const t = localStorage.getItem("studio:" + key); if (t) data = JSON.parse(t); } catch {} }
+  }
+  data = migrate(data ? JSON.parse(JSON.stringify(data)) : null);
+  S = Object.assign(blank(client), data && data.variants ? data : {}, { client, campaign: camp });
+  S.variants = (S.variants || []).filter(v => VARS.some(x => x.id === v.id));  // Medium dropped Dec 8
+  // real-lead runs live in the page that started them: one saved as "running" was cut off when that page closed
+  (S.tests || []).forEach(t => { if (t.status === "running") { t.status = "error"; t.error = "Stopped when the page that ran it closed. Press Find 3 new leads and run again."; } });
+  delete S.versions; delete S.current;
+  $("resetBtn").hidden = false;
+  $("ask").value = S.ask || ""; $("progress").innerHTML = ""; $("bestProg").innerHTML = "";
+  BEST = null; try { BEST = await window.gtmBest.load(client); } catch {}
+  renderBest();
+  const pc = window.gtmBest.picked(BEST);
+  if (pc && !S.plan && !S.ask) {  // chosen in Lead Search (or here before): the brief is ready
+    S.ask = window.gtmBest.askFor(pc); S.picked = { name: pc.name, spec: pc.lead_spec || null }; $("ask").value = S.ask;
+    $("goNote").innerHTML = `Brief filled from the campaign chosen${BEST.picked.from ? " in " + esc(BEST.picked.from) : ""}: <b>${esc(pc.name)}</b>. Press Build the copy.`;
+  }
+  setStart(window.gtmBest.has(BEST) && !S.plan && !pc ? "best" : "brief");
+  await loadClientCtx(client);
+  renderAll();
+}
+/* The client context approved in the Client context step (context.html): onboarding form, calls, CSM notes. */
+let CTX = null;
+async function loadClientCtx(client) {
+  CTX = null;
+  if (db) { try { const d = await db.doc("context/" + slug(client)).get(); if (d.exists) CTX = d.data(); } catch {} }
+  const el = $("ctxNote"); el.hidden = false;
+  const link = `/context.html?client=${encodeURIComponent(client)}`;
+  if (CTX?.context_md) {
+    const when = CTX.approved_at ? new Date(CTX.approved_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+    el.innerHTML = CTX.status === "approved"
+      ? `Using the approved client context for ${esc(client)}${CTX.approved_by ? ` (${esc(CTX.approved_by)}, ${esc(when)})` : ""}: onboarding form, calls and notes. <a href="${link}">Open it</a>`
+      : `The client context for ${esc(client)} is a draft, not approved yet, so the copy uses it with care. <a href="${link}">Review and approve it</a>`;
+  } else {
+    el.innerHTML = `No client context for ${esc(client)} yet, so the copy only knows past Smartlead campaigns and your brief (no market research either). <a href="${link}">Build it from the onboarding form and calls</a> first.`;
+  }
+}
+const knownClient = c => CLIENTS.find(x => x.name.toLowerCase() === String(c || "").toLowerCase());
+function showWeb() { const c = $("client").value.trim(); $("cwebBox").hidden = !c || !!knownClient(c)?.website; }
+$("client").addEventListener("input", showWeb);
+$("client").addEventListener("change", () => { const c = $("client").value.trim(); showWeb(); if (c && c !== S.client) loadStudio(c, ""); });
+/* Name the campaign: an unnamed studio keeps what's typed and takes the name; an earlier campaign's name opens its copy. */
+async function useCamp(client, camp) {
+  camp = String(camp || "").trim();
+  if (!client || camp.toLowerCase() === String(S.campaign || "").toLowerCase() && client === S.client) return;
+  const known = CAMPS.find(c => c.toLowerCase() === camp.toLowerCase());
+  if (client === S.client && !S.campaign && camp && !known) { S.campaign = camp; touch(); return; }
+  clearTimeout(saveTimer); await save();
+  await loadStudio(client, camp);
+}
+$("camp").addEventListener("change", () => useCamp($("client").value.trim(), $("camp").value));
+$("ask").addEventListener("input", () => { S.ask = $("ask").value; touch(); });
+
+/* ---------- the run ---------- */
+function prog(key, state, text) {
+  let el = document.querySelector(`[data-p="${key}"]`);
+  if (!el) { el = document.createElement("div"); el.dataset.p = key; $("progress").append(el); }
+  el.className = state === "ok" ? "ok" : state === "no" ? "no" : "";
+  el.innerHTML = (state === "run" ? `<span class="spin"></span> ` : "") + esc(text);
+}
+const whoAmI = () => { try { return localStorage.getItem("gtm:who") || ""; } catch { return ""; } };
+/* A client this engine hasn't seen is saved with its website, so it can be researched. Returns the client or null. */
+async function ensureClient(client, note) {
+  const k = knownClient(client);
+  if (k?.website) return k;
+  const web = $("cweb").value.trim();
+  if (!web) { $("cwebBox").hidden = false; $("cweb").focus(); note.textContent = "Add their website: a new client is researched from it."; return null; }
+  try {
+    const r = await fetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() },
+      body: JSON.stringify({ action: "save", name: client, website: web, who: whoAmI() }) });
+    const js = await r.json(); if (!r.ok) throw new Error(js.error);
+    CLIENTS = CLIENTS.filter(x => x.name.toLowerCase() !== client.toLowerCase()).concat(js.client); $("cwebBox").hidden = true;
+    return js.client;
+  } catch (e) { note.innerHTML = `<span class="err">${esc(e.message || "Couldn't save the client")}</span>`; return null; }
+}
+
+/* ---------- start: a brief, or find the best campaign (thorough research + an argued pick) ---------- */
+const startMode = () => document.querySelector('input[name="start"]:checked').value;
+function setStart(m) {
+  document.querySelector(`input[name="start"][value="${m}"]`).checked = true;
+  $("bestBox").hidden = m !== "best"; $("briefBox").hidden = m === "best";
+}
+document.querySelectorAll('input[name="start"]').forEach(r => r.onchange = () => setStart(startMode()));
+function bprog(key, state, text) {
+  let el = document.querySelector(`[data-bp="${key}"]`);
+  if (!el) { el = document.createElement("div"); el.dataset.bp = key; $("bestProg").append(el); }
+  el.className = state === "ok" ? "ok" : state === "no" ? "no" : "";
+  el.innerHTML = (state === "run" ? `<span class="spin"></span> ` : "") + esc(text);
+}
+let BEST = null;  // research/<client>: the thorough research and the argued pick, shared with Lead Search
+function renderBest() {
+  const ok = window.gtmBest.has(BEST);
+  $("bestGo").textContent = ok ? "Run the research again" : "Find the best campaign";
+  $("bestGo").className = ok ? "btn" : "btn primary";
+  window.gtmBest.render($("bestOut"), BEST, { useLabel: "Write the copy for this campaign", onUse: useBest });
+}
+async function useBest(c, k) {
+  try { BEST.picked = await window.gtmBest.pick(S.client, k, "Copy Studio"); } catch {}
+  const ask = window.gtmBest.askFor(c);
+  S.picked = { name: c.name, spec: c.lead_spec || null, c }; S.ask = ask; S.ckOkFor = ""; $("ask").value = ask; touch();
+  setStart("brief"); $("go").click();
+}
+$("bestGo").onclick = async () => {
+  const client = $("client").value.trim();
+  if (!client) { $("client").focus(); $("bestNote").textContent = "Pick or type the client first."; return; }
+  if (client !== S.client) await loadStudio(client, $("camp").value);
+  if (window.gtmBest.has(BEST) && !confirm("This client already has the research and a pick (shared with Lead Search). Run it all again? It takes about 5 minutes.")) return;
+  const c = await ensureClient(client, $("bestNote")); if (!c) return;
+  const b = $("bestGo"); b.disabled = true; $("bestProg").innerHTML = ""; $("bestNote").textContent = "";
+  const t0 = Date.now(), tick = setInterval(() => { $("bestNote").textContent = `${Math.floor((Date.now() - t0) / 60000)} min ${Math.round(((Date.now() - t0) / 1000) % 60)} s`; }, 1000);
+  try {
+    const prof = [`CLIENT: ${client} · Website: ${c.website}`, c.notes && "CSM NOTES:\n" + c.notes, CTX?.context_md && "CLIENT CONTEXT (written by the team):\n" + CTX.context_md, CTX?.icp_md && "ICP BRIEF:\n" + CTX.icp_md,
+      $("ask").value.trim() && "WHAT THE CSM HAS IN MIND (a hint, not a constraint):\n" + $("ask").value.trim()].filter(Boolean).join("\n\n");
+    BEST = await window.gtmBest.run(client, { website: c.website, profile: prof, prog: bprog, who: whoAmI() });
+    renderBest();
+  } catch (e) { $("bestNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+  finally { clearInterval(tick); b.disabled = false; }
+};
+
+/* ---------- the checklist gate (Wesley, Dec 2): before any copy, get pain / outcome with a number / what we do / case study.
+   From a brief: take what the brief says and ASK for what's missing. From "find the best campaign": SUGGEST all of it
+   from the research and ask the CSM to approve. */
+const CK_FIELDS = [
+  ["pain", "Pain", "the result they're missing, e.g. founders running sales themselves"],
+  ["outcome", "Outcome, with a real number", "e.g. 20 to 40 meetings a month"],
+  ["what_we_do", "What we do (1 to 5 words)", "e.g. outbound"],
+  ["case_study", "Case study (optional)", "e.g. over 150 YC and a16z backed startups"],
+];
+const CK_TAG = { brief: ["good", "from your brief"], saved: ["good", "saved for this client"], research: ["warn", "suggested from the research: approve or edit"], missing: ["bad", "missing: I need this from you"] };
+async function draftChecklist() {
+  const best = S.picked?.c && S.ask.startsWith(`Campaign: ${S.picked.name}.`) ? S.picked.c : null;
+  const mkt = (BEST?.market?.brief || "").slice(0, 9000);
+  return await sample.json(`You fill in the checklist a Cymate cold email campaign is written from. Four items:
+pain = ONE result the reader is missing, in their words (fits "Not sure if ___"), never an action.
+outcome = what the client gets them, WITH AN ACTUAL NUMBER ("20 to 40 meetings a month"). It is the offer.
+what_we_do = what the client does in one to five words, no leading "with" ("outbound").
+case_study = optional: who got that result, so a stranger recognizes them ("over 150 YC and a16z backed startups").
+
+Where each item comes from, in this order:
+1. "brief": the CSM's brief says it (copy its words).
+2. "saved": this client's saved checklist has it and the brief doesn't contradict it.
+${best ? `3. "research": suggest it from the researched campaign and market research below. You MUST suggest every item here, the CSM will approve or edit.` : `3. Nothing else: if the brief and the saved checklist don't have it, leave it EMPTY and mark it "missing". Don't guess.`}
+Never invent a number or a case study. If no source has a real number, write the outcome without one and mark outcome "missing". A case study that isn't in a source is empty and "missing".
+
+CLIENT: ${S.client}
+CSM BRIEF: ${S.ask}
+SAVED CHECKLIST: ${JSON.stringify(savedChecklist())}
+${best ? `THE RESEARCHED CAMPAIGN THE CSM PICKED: ${JSON.stringify({ name: best.name, icp: best.icp, pain: best.pain, angle: best.angle, proof_to_use: best.proof_to_use, reasoning: best.reasoning, evidence: best.evidence })}
+MARKET RESEARCH: ${mkt}` : ""}
+
+Reply with only JSON: {"pain": "", "outcome": "", "what_we_do": "", "case_study": "", "from": {"pain": "brief|saved|research|missing", "outcome": "...", "what_we_do": "...", "case_study": "..."}, "why": "<one line on the suggestions, only when any came from research>"}`, { cache: false, modelTier: best ? "default" : "mech" });  // Cost: copying from the brief needs no Opus
+}
+async function askChecklist() {
+  const g = $("ckGate"), best = !!(S.picked?.c && S.ask.startsWith(`Campaign: ${S.picked.name}.`));
+  g.hidden = false; g.innerHTML = `<span class="spin"></span> ${best ? "Suggesting the checklist from the research" : "Checking your brief for the checklist"}`;
+  let d;
+  try { d = await draftChecklist(); } catch (e) { d = { ...savedChecklist(), from: {} }; }
+  const from = d.from || {};
+  CK_FIELDS.forEach(([k]) => { if (!(d[k] || "").trim()) from[k] = "missing"; else if (best && from[k] === "brief") from[k] = "research"; });  // a picked campaign's brief IS the research: the CSM approves it
+  const need = CK_FIELDS.filter(([k]) => k !== "case_study" && from[k] === "missing").map(x => x[1].split(",")[0].split(" (")[0].toLowerCase());
+  g.innerHTML = `<h3>${best ? "Here's what I'd build this campaign on. Approve it or edit it." : need.length ? `Hey, before I write the copy I need this from you: ${esc(need.join(", "))}.` : "Before I write the copy, confirm the checklist."}</h3>
+    <div class="note">Wesley's checklist: if all of it is here, with a real number, the copy ships. It's saved for ${esc(S.client)} so the next campaign starts from it.</div>
+    ${CK_FIELDS.map(([k, label, ph]) => { const t = CK_TAG[from[k]] || CK_TAG.brief; return `<label for="ck_${k}" style="margin-top:8px;display:block">${esc(label)} <span class="chip ${k === "case_study" && from[k] === "missing" ? "" : t[0]}">${esc(k === "case_study" && from[k] === "missing" ? "optional: add one if you have it" : t[1])}</span></label>
+      <input type="text" id="ck_${k}" value="${esc(d[k] || "")}" placeholder="${esc(ph)}" data-nolinks>`; }).join("")}
+    ${d.why && best ? `<div class="note" style="margin-top:6px"><b>Why:</b> ${esc(d.why)}</div>` : ""}
+    <div style="margin-top:12px"><span style="margin-right:8px">Follow ups</span>${fuSeg("ckFu", +(d.followups || savedChecklist()?.followups || 2) === 1 ? 1 : 2)}<div class="note" style="margin-top:4px">1: one follow up with the offer, a proof point and a soft close. 2: a proof follow up, then a soft breakup.</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="ckOk">Approve and build the copy</button><button class="btn ghost" id="ckNo">Cancel</button><span class="note" id="ckNote"></span></div>`;
+  $("ckNo").onclick = () => { g.hidden = true; };
+  $("ckOk").onclick = async () => {
+    const ck = Object.fromEntries(CK_FIELDS.map(([k]) => [k, $("ck_" + k).value.trim()]));
+    ck.followups = String(+(document.querySelector('input[name="ckFu"]:checked')?.value || 2)); S.fuN = +ck.followups;
+    const wn = ck.what_we_do.split(/\s+/).filter(Boolean).length, bad = [];
+    if (!ck.pain) bad.push("the pain");
+    if (!NUM.test(ck.outcome)) bad.push("an outcome with a real number");
+    if (wn < 1 || wn > 5) bad.push("what we do in 1 to 5 words");
+    if (bad.length) { $("ckNote").innerHTML = `<span class="err">I still need ${esc(bad.join(", "))}.</span>`; return; }
+    S.ck = ck; S.ckOkFor = S.ask; touch();
+    try {
+      const r = await fetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() },
+        body: JSON.stringify({ action: "save", name: S.client, checklist: ck, who: whoAmI() }) });
+      const js = await r.json(); if (r.ok) CLIENTS = CLIENTS.filter(x => x.name.toLowerCase() !== S.client.toLowerCase()).concat(js.client);
+    } catch {}
+    g.hidden = true; $("go").click();
+  };
+}
+/* the approved checklist wins over whatever the planner wrote: one pain for Short A, one offer everywhere */
+function applyChecklist(P) {
+  const ck = S.ck; if (!ck || !P) return P;
+  P.core = { ...(P.core || {}), what_we_do: ck.what_we_do, case_study: ck.case_study, outcome: ck.outcome };
+  P.problems = P.problems || [];
+  if (P.problems[0]) P.problems[0].problem = ck.pain; else P.problems[0] = { for: "SHORT A", problem: ck.pain };
+  P.problems.forEach(x => { x.outcome = ck.outcome; });
+  return P;
+}
+$("go").onclick = async () => {
+  const client = $("client").value.trim(), ask = $("ask").value.trim();
+  if (!client) { $("client").focus(); return; }
+  if (!ask) { $("ask").focus(); return; }
+  if (!sample) return;
+  if (!$("camp").value.trim()) { $("camp").focus(); $("goNote").innerHTML = `<span class="err">Name this campaign first, so its copy is saved apart from ${esc(client)}'s other campaigns.</span>`; return; }
+  if (client !== S.client) await loadStudio(client, $("camp").value);
+  else await useCamp(client, $("camp").value);
+  if (!(await ensureClient(client, $("goNote")))) return;
+  S.ask = ask; $("ask").value = ask;
+  if (!S.ck || S.ckOkFor !== ask) { await askChecklist(); return; }  // Wesley's checklist first: "I need this from you"
+  $("ckGate").hidden = true;
+  const b = $("go"); b.disabled = true; $("progress").innerHTML = ""; $("goNote").textContent = "";
+  try {
+    S.ctx = await gather();
+    prog("fw", "run", "Finding the angle and writing the brief");
+    S.plan = applyChecklist(await planVariants()); S.rulesVer = RULES_VERSION;
+    if (S.picked?.spec && S.ask.startsWith(`Campaign: ${S.picked.name}.`)) S.plan.lead_search = S.picked.spec;  // the researched campaign's own filters
+    prog("fw", "ok", "Angle: " + (S.plan.angle || "").slice(0, 140));
+    S.variants = VARS.map(x => ({ id: x.id, tag: x.tag, len: x.len, versions: [], current: 0 }));
+    renderAll(); touch();
+    const withLeads = !!$("withLeads")?.checked;  // start the AI Ark search now, while the copy is written
+    const leadsP = withLeads ? bridge("find_leads", { spec: S.plan?.lead_search || {}, n: 3 }).catch(e => ({ leads: [], message: errText(e) })) : null;  // straight from AI Ark, never waits on the lead list
+    if (withLeads) prog("leads", "run", "Finding 3 leads in AI Ark");
+    prog("copy", "run", "Writing Short A and Short B, then checking the tone");
+    const done = await Promise.allSettled(S.variants.map(async v => {
+      const c = await writeCopy(v, "");
+      v.versions.push({ ...c, by: "First draft", at: Date.now() }); v.current = 0; renderCopy();
+    }));
+    const failed = done.filter(d => d.status === "rejected");
+    prog("copy", failed.length ? "no" : "ok", failed.length ? `${S.variants.length - failed.length} of ${S.variants.length} written: ${errText(failed[0].reason)}` : `3 variations written and tone checked`);
+    // the follow ups and the real-lead preview don't depend on each other: run them at the same time
+    prog("fu", "run", `Writing ${fuWord()} (the same for both)`);
+    if (withLeads) prog("leads", "run", "Filling the copy in for 3 leads");
+    await Promise.allSettled([
+      (async () => { try { const f = await writeFollowups(""); pushFU(f.followups, "First draft", "", f.review); prog("fu", "ok", `Follow ups written${f.review?.score ? `, conversational ${f.review.score}/10` : ""}`); }
+        catch (e) { prog("fu", "no", "Follow ups: " + errText(e)); } renderCopy(); touch(); })(),
+      withLeads ? (async () => { await runTest(leadsP); prog("leads", (S.tests || []).some(t => t.status === "done") ? "ok" : "no", `The copy on ${(S.leads || []).length} real leads`); })() : null,
+    ]);
+    renderAll(); touch();
+    $("fwPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { $("goNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+  finally { b.disabled = false; }
+};
+
+async function gather() {
+  const ctx = { research: null, learn: null, onb: null };
+  if (bridgeOk === false || !mcp) { prog("res", "no", "Research and Smartlead skipped: the server isn't connected"); return ctx; }
+  prog("res", "run", `Reading ${S.client}'s market research`);
+  prog("sl", "run", `Reading ${S.client}'s Smartlead campaigns`);
+  const [o, l, n] = await Promise.allSettled([
+    db ? db.doc("research/" + slug(S.client)).get().then(d => d.exists ? d.data() : null) : Promise.resolve(null),
+    bridge("smartlead_learnings", { client: S.client, top: 3, scan: 30 }),
+    bridge("onboarding_context", { client: S.client, transcripts: 1 }),
+  ]);
+  if (o.status === "fulfilled" && !o.value?.market?.brief) {  // a client with no research yet: research it now from its website (Quick)
+    const site = (n.status === "fulfilled" && n.value?.website) || "";
+    if (site) {
+      prog("res", "run", `No research for ${S.client} yet: reading ${site} and researching the market (about a minute)`);
+      try {
+        const prof = [`CLIENT: ${S.client} · Website: ${site}`, n.value?.notes && "CSM NOTES:\n" + n.value.notes, CTX?.context_md && "CLIENT CONTEXT:\n" + CTX.context_md, "CAMPAIGN BRIEF FROM THE CSM:\n" + S.ask].filter(Boolean).join("\n\n");
+        const m = await researchApi({ action: "market", client: S.client, profile: prof, website: site, mode: "quick", who: (() => { try { return localStorage.getItem("gtm:who") || ""; } catch { return ""; } })() });
+        o.value = { market: m };
+      } catch (e) { prog("res", "no", "Research: " + errText(e)); }
+    }
+  }
+  if (o.status === "fulfilled" && o.value?.market?.brief) { ctx.research = o.value; prog("res", "ok", `Market research: ${o.value.market.mode === "deep" ? "deep (web search)" : "quick"}${o.value.strategy ? " + campaign strategy" : ""}`); }
+  else prog("res", "no", o.status === "fulfilled" ? `No market research for ${S.client} (no website saved): add the client with its website on the Client context page` : "Market research: " + errText(o.reason));
+  if (l.status === "fulfilled") { ctx.learn = l.value; prog("sl", l.value.campaigns_with_100_plus_sent ? "ok" : "no", l.value.campaigns_with_100_plus_sent ? `Smartlead: ${l.value.campaigns_with_100_plus_sent} sent campaigns ranked by positive replies` : "Smartlead: " + (l.value.message || "no sent campaigns yet")); }
+  else prog("sl", "no", "Smartlead: " + errText(l.reason));
+  if (n.status === "fulfilled") ctx.onb = n.value;
+  return ctx;
+}
+async function researchApi(body) {
+  const r = await fetch("/api/research", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() }, body: JSON.stringify(body) });
+  const js = await r.json().catch(() => ({}));
+  if (!r.ok) throw { code: "tool_error", message: js.error || "Research failed (" + r.status + ")" };
+  return js;
+}
+async function getRules() {
+  if (rules) return rules;
+  try { const r = await bridge("copy_rules"); rules = (r.writing_rules_md || FALLBACK_RULES) + "\n\nPHRASE LIBRARY\n" + (r.phrase_library_md || ""); }
+  catch { rules = FALLBACK_RULES; }
+  return rules;
+}
+const FALLBACK_RULES = `Read it out loud: if a person wouldn't say it, rewrite it. Casual conversation, below 6th grade reading level, contractions, "you guys" / "your team", hedges like "not sure if". No jargon (leverage, solutions, streamline, seamless, unlock), no AI tells, no compliments, no intensifiers, no dashes, no links or calendar asks in Email 1. Subjects 2 to 4 words, lowercase, internal looking, at least 3. One soft ask answerable in 5 words. Follow ups stand alone, add one new thing, never "just checking in". Never invent facts. Every email names ONE pain the reader feels (a result they're missing, not an action) and the outcome the client gets people. What the client does gets one to five words, never a list of services or a how-it-works sentence. Name a customer only if almost anyone knows it; otherwise use their city, backers or category. Proof is the result number the client claims (average saved, time cut), not a user count. The pain is what they lose if they do nothing, never just that a task is a hassle. Short and to the point: one pain, one outcome, one ask.`;
+/* Wesley, Nov 19: the three things every email must do, on top of tone. */
+const MUST = `WHAT EVERY EMAIL MUST DO (Wesley, these matter as much as tone):
+1. ONE SPECIFIC PAIN, STATED AS THE RESULT THEY'RE MISSING (the single most important thing in the email): the pain must be a must have, felt on their numbers or calendar (orders, meetings, revenue, hours, customers), not an action. BAD: "Not sure if skipping weekly emails is costing you repeat orders" (the action is the subject). GOOD: "Not sure if you're getting enough repeat orders". BAD: "Not sure if you guys are paying an agency for reports on emails sent, not meetings" (confusing). GOOD: "Not sure if you're running sales yourself". Recognize a pain this exact kind of company has. One pain per email, said once, clearly.
+2. THE OUTCOME, THEN WHAT WE DO IN ONE TO FIVE WORDS: after the pain comes the outcome the client gets people, with a number if the brief has one ("20 to 40 meetings a month", "an extra 30k a month from email"), and then at most five words on what the client does ("with outbound", "with email flows"). Never describe the service: no lists ("we warm your domains, build lead lists, write emails and book meetings"), no steps ("plans, designs and sends them a month ahead"), no "we build X that does Y, like A and B". If a sentence explains how the client works, cut it to the outcome.
+3. PROOF THAT BACKS THE OUTCOME: the proof is the result the client claims, with its number ("people save about 1,000 dollars a year on average", "cut onboarding from 2 weeks to 2 days"), not how many people use it. A usage count ("30,000 people use it") means nothing to a stranger: is that a lot? Use a count only when there is no result number in the brief, and never as the main proof. When a customer is named: name a customer only if almost anyone would know it (OpenAI, the NFL, Cedars-Sinai). Otherwise go up one level with facts from the brief: their city ("tech companies in San Francisco"), their backers ("portfolio companies of YC and a16z") or a category. Keep the real numbers. Never invent a city, investor or number.
+4. THE CORE LINE: every Email 1 has it exactly once: "Not sure if [PAIN], but we [OUTCOME] with [WHAT WE DO]" or "Not sure if [PAIN], but we've helped [CASE STUDY] [OUTCOME] with [WHAT WE DO]". Never "on your radar". If we say the pain clearly in their language and the outcome plainly, we book the meeting.
+5. SPEAK THEIR LANGUAGE: the problem is one the buyer really runs into, said the way they'd say it to a coworker. Would they nod and think "yeah, that happens to us"? "Losing a week of work every time someone new starts" passes; "new hires showing up without WiFi" doesn't (too rare, too narrow). Common AND costly: it happens to them, and doing nothing costs them something.
+6. NO SPAM WORDS: no $ or other money symbols (write "2 million", or better, the time saved), no "free" (say "on us"), no guarantees, no urgency (act now, limited time), no "click here" / "sign up" / "special offer" / "opportunity", no ALL CAPS, no "!!". Full list in the rules.
+6b. REVENUE AND ROI (Jairo, Dec 8): the pain, the value prop and the outcome are ALWAYS about revenue. When you pick the angle, pick the one with the clearest tie to money. The pain is revenue they are losing or leaving on the table (deals, orders, customers, pipeline), the outcome is the return they get (more revenue, more booked deals, more pipeline), so the email reads as ROI. REAL NUMBERS, NEVER PERCENTAGES: say the outcome as an actual amount ("20 to 40 meetings a month", "an extra 50k a month in pipeline", "12 new customers a quarter"), never a percentage ("10% more retention" means nothing if their retention is 0). No % sign and no "percent". Write money without a currency symbol ("50k a month", not "$50k") so it stays out of spam filters. Never invent a number: if the sources have no real amount, write the revenue outcome without one.
+6c. TEAMS, NOT YOU (Jairo, Dec 10): say the outcome as what the client has done for OTHERS, never as a promise to the reader. Write "we help teams add about 30k a month", "this has helped teams like yours ...", "we've helped [case study] ...". Never "we help you add", "we'll get you", "you'll add", "we can get you": the reader hasn't seen results yet, so we show what happened for others, not what we promise them. The pain still speaks to the reader ("not sure if you guys ..."); only the outcome moves to teams or others.
+7. THEIR INDUSTRY'S WORDS: call the people they serve what they call them: customers (B2C), clients (B2B), patients (healthcare), students, guests, members, fans, attendees, donors... Never the vague "buyers", "end users" or "prospects".
+Company names: name the prospect's own company when it makes the line clearer. A third party in the why-now line is named only if widely known; otherwise describe it.`;
+/* client preferences plus the feedback given on each email, for the per-lead writers */
+function allPrefs(only) {
+  const fb = S.variants.filter(v => !only || v === only).flatMap(v => (v.feedback || []).map(f => `${only ? "" : `In ${v.tag}: `}${f}`));
+  return [...(S.prefs || []), ...fb];
+}
+function prefsText() { return (S.prefs || []).length ? (S.prefs || []).map(p => "- " + p).join("\n") : "(none yet)"; }
+function researchText(R) {
+  if (!R?.market?.brief) return "(none: no market research has been run for this client)";
+  let t = `MARKET INTELLIGENCE (${R.market.mode === "deep" ? "deep, with web sources" : "quick: the form, the client's site and market knowledge"}):\n${R.market.brief}`;
+  if (R.strategy?.text) t += `\n\nCAMPAIGN STRATEGY (the segments and the 3 recommended campaigns):\n${R.strategy.text}`;
+  return t.slice(0, 26000);
+}
+function learnText(L) {
+  if (!L) return "(none)";
+  if (!L.performance?.length) return L.message || "(no sent campaigns)";
+  const perf = L.performance.slice(0, 15).map(r => `${r.name} [${r.status}]: ${r.unique_leads_sent} leads, ${r.reply_rate}% reply, ${r.positive_rate}% positive`).join("\n");
+  const copy = (L.copy_of_best_and_worst || []).map(r => `== ${r.label.toUpperCase()}: ${r.name} (${r.positive_rate}% positive, ${r.reply_rate}% reply)\n` +
+    (r.sequence || []).slice(0, 2).map(s => s.variants.slice(0, 2).map(v => `Step ${s.step} subject: ${v.subject}\n${v.body.slice(0, 900)}`).join("\n")).join("\n")).join("\n\n");
+  return (perf + "\n\n" + copy).slice(0, 22000) + "\n(Rates per unique lead sent; campaign-level only, never per variant.)";
+}
+function onbText(N) {
+  let c = "";
+  if (CTX?.context_md) c = `CLIENT CONTEXT (${CTX.status === "approved" ? "approved by the CSM: the source of truth for offers, buyers, proof and what is not approved" : "draft, not approved yet"}):\n${CTX.context_md}\n\nICP BRIEF:\n${CTX.icp_md || ""}\n`;
+  if (!N) return c || "(none)";
+  if (c) return c + (N.form ? "\nONBOARDING FORM (raw): " + JSON.stringify(N.form).slice(0, 4000) : "");
+  let t = N.form ? "ONBOARDING FORM: " + JSON.stringify(N.form).slice(0, 8000) : "";
+  if (N.transcripts?.length) t += "\nCALL TRANSCRIPT (" + N.transcripts[0].created + "): " + N.transcripts[0].transcript.slice(0, 12000);
+  return t || "(none)";
+}
+
+async function planVariants() {
+  const R = await getRules();
+  const prompt = `You are setting up a cold email campaign for Cymate (an outbound agency) for one of its clients. Every campaign gets the same three emails (Short A and Short B, described in the rules), so you don't pick any framework. Your job here is the groundwork they all share.
+
+1. THE ANGLE: one plain sentence a CSM could say out loud: "We help <who> with <problem> so they <outcome>." Plain words a 12 year old understands.
+2. PROOF: the real testimonials the short emails lead with, only from the client context, the onboarding form, Smartlead copy or the CSM brief (the market research is background: never take a customer result from it). Never invent one. Write each one the way a stranger recognizes it: a customer name only if almost anyone knows it, otherwise their city, their backers or a category ("tech companies in San Francisco", "YC backed startups"), keeping the real numbers. Put the RESULT proof first: the outcome number the client claims (average saved, time cut, revenue added). A usage count ("30,000 users") goes last and only if there is nothing better. Put the original customer names only in the brackets for the CSM. If you can't tell a customer's city or backers, use a category and add an open_question asking the CSM for it. If there is no result number, add an open_question asking the CSM for one. If there is no proof at all, say so in open_questions.
+2b. TWO PROBLEMS TO A/B TEST: each of the two emails tests a different problem statement (Short A gets problem 1, Short B problem 2). Write two problems from different angles that the buyer really runs into, each in the buyer's own words and said as what they lose if they do nothing, so it fits "Not sure if ___" as a must have ("using all your FSA money before it expires", not "figuring out what your FSA covers"). If the client's existing copy (Smartlead history, onboarding form, CSM brief) already has a strong, concrete pain line, use it as problem 1 almost word for word and quote its source in why_real. Each problem is a PAIN: a result the buyer is missing (orders, meetings, revenue, hours), never an action they skip. For each, the OUTCOME the client gets people for exactly that pain, with a number if the brief has one.
+2f. REVENUE AND ROI (Jairo, Dec 8): the pain, the value prop and the outcome are ALWAYS about revenue. When you pick the angle, pick the one with the clearest tie to money. The pain is revenue they are losing or leaving on the table (deals, orders, customers, pipeline), the outcome is the return they get (more revenue, more booked deals, more pipeline), so the email reads as ROI. REAL NUMBERS, NEVER PERCENTAGES: say the outcome as an actual amount ("20 to 40 meetings a month", "an extra 50k a month in pipeline", "12 new customers a quarter"), never a percentage ("10% more retention" means nothing if their retention is 0). No % sign and no "percent". Write money without a currency symbol ("50k a month", not "$50k") so it stays out of spam filters. Never invent a number: if the sources have no real amount, write the revenue outcome without one.
+2d. THE NUMBER: every outcome needs an ACTUAL number taken from the sources (meetings a month, revenue or pipeline added, deals closed; never a percentage). Never invent one. If the sources have none, write the outcome without a number and add an open_question: "Need a real number for the outcome". The outcome is the offer: make it concrete and big enough to matter to a company that can afford the client.
+${Object.values(S.ck || savedChecklist()).some(Boolean) ? `2e. THE CHECKLIST THE CSM APPROVED FOR THIS CAMPAIGN (use these exactly: problem 1 is its pain, every problem's outcome is its outcome, the core is its what_we_do and case_study; problem 2 is another angle on the same buyer): ${JSON.stringify(S.ck || savedChecklist())}
+` : ""}2c. THE CORE LINE PARTS (Wesley, Dec 2): what_we_do = what the client does in ONE TO FIVE words, without a leading "with" ("outbound", "email flows", "a US based dev team"); case_study = the client's best real case study, described so a stranger recognizes who got it ("over 150 YC and a16z backed startups", "a golf brand"), only from the sources, empty if none; outcome = the headline result with its number. These build the line "Not sure if [pain], but we've helped [case study] [outcome] with [what we do]".
+3. THE OFFER: the easy next step the client can offer (trial, short video, sample, quick walkthrough), only if real.
+4. THE BRIEF the copy is written from. It is the only source of truth about the client. Write pain as common for the role, never as a fact about the reader. Spell the company exactly.
+5. WHAT THE PAIN COSTS THEM: the copy opens with the pain, then one or two sentences on what it costs THEM (week to week, in their words), true for every company in the segment. Say it in why_now.
+
+${MERGE_RULE}
+
+CYMATE WRITING RULES:
+${MUST}
+
+${R.slice(0, 20000)}
+
+CLIENT: ${S.client}
+CSM BRIEF (the campaign to run): ${S.ask}
+CLIENT PREFERENCES (from this client's past comments, always follow):
+${prefsText()}
+
+MARKET RESEARCH (from the Launch Engine prompts: use it for pains, buyer language, triggers and competitors; it is not proof):
+${researchText(S.ctx?.research)}
+
+SMARTLEAD HISTORY (this client's campaigns, best and worst copy):
+${learnText(S.ctx?.learn)}
+
+ONBOARDING:
+${onbText(S.ctx?.onb)}
+
+Reply with only JSON:
+{"angle": "<We help ... with ... so they ...>",
+ "lingo": {"their_people": "<what the reader calls the people they serve, e.g. patients, clients, customers, fans, members>", "their_words": ["<3 to 6 everyday words from their industry the copy may use>"], "avoid": ["<generic words to avoid for this audience, e.g. buyers>"]},
+ "campaign_title": "<a short title for the client's copy doc, e.g. 'Blue Mantis 24/7 Cybersecurity Coverage for Mid-Market Healthcare Systems'>",
+ "proof": ["<real testimonial or result, phrased so a stranger recognizes it (no unknown customer names), with the original source and names in brackets for the CSM only>"],
+ "core": {"what_we_do": "<one to five words>", "case_study": "<the best real case study, recognizable, or empty>", "outcome": "<the headline outcome with its number>"},
+ "problems": [{"for": "SHORT A", "problem": "<pain 1: the result they're missing, in the buyer's words, fits 'Not sure if ___'>", "outcome": "<the outcome for exactly this pain, with a number if real; fits 'but we ___'>", "why_real": "<why this buyer really runs into it>", "scenario": "<1 to 2 sentences for the client's review doc describing the situation the buyer is in; plain words, no tool or source names>"}, {"for": "SHORT B", "...": "problem 2, a different angle"}],
+ "offer": "<the easy next step, or empty>",
+ "learnings": ["<what this client's Smartlead history says to do or avoid, citing campaign names and rates; empty if no history>"],
+ "research_used": ["<the market research points the copy relies on: pains, buyer language, triggers>"],
+ "why_now": "<what the pain costs them, week to week, true for every company in the segment, in their words>",
+ "brief": "<the campaign brief: CLIENT: <name> - <one plain line> / ANGLE / OFFER / OUTCOME FOR THE READER / WHAT IT IS IN PLAIN WORDS / PROOF (real only) / PAIN POINTS (plain words) / BANNED WORDS AND TOPICS / SEGMENTS (one line each: what they do, facts that count) / SOFT CTA / SUBJECT LINES (at least 3, lowercase, 2 to 4 words)>",
+ "lead_search": {"titles": {"include": ["<5 to 10 job titles of the people this campaign emails, as written on LinkedIn>"], "match": "WORD"},
+   "person_location": {"include": [{"continent": "North America", "country": "United States"}]},
+   "industry": {"include": ["<1 to 4 LinkedIn style industries, e.g. Management Consulting>"]},
+   "employees": {"min": <number or null>, "max": <number or null>}},
+ "open_questions": ["<anything the CSM should confirm, e.g. no real testimonial found, a case study that isn't approved>"]}
+Use the CSM brief for lead_search (who, where, company size); default to the United States when no place is given.`;
+  return await sample.json(prompt, { cache: false });
+}
+function copyPrompt(v, feedback, base, target, n) {
+  const P = S.plan || {}, L = lenOf(v), lim = LIMIT[L], shape = (VARS.find(z => z.id === v.id) || VARS[0]);
+  const past = (v.feedback || []).filter(f => f !== feedback);
+  return `You write cold email copy for Cymate. This is the ${v.tag} Email 1 ("${shape.name}"), one of the two every campaign A/B tests.
+${feedback ? `
+THE USER'S FEEDBACK ON THIS EMAIL (the reason for this rewrite; apply ALL of it, it wins over the shape, the rules and the brief wherever they conflict, and the result must visibly change in the way it asks): ${feedback}
+` : ""}${past.length ? `EARLIER FEEDBACK ON THIS EMAIL (still applies, keep it applied):\n${past.map(f => "- " + f).join("\n")}\n` : ""}
+Write it in this shape, filling the parts in angle brackets from the brief and the core line below:
+
+${shape.shape}
+
+Follow the Cymate writing rules below. Above all: casual conversation, plain words, read-aloud test, no jargon, no AI tells, no dashes, no links. The email OPENS WITH THEIR PAIN: the first sentence after the greeting is the "not sure if [pain]" line. No sender intro, no "we haven't met", no "this is a cold email", no "heads up", no "figured this might be relevant since" before it. Email 1 under ${lim} words. ${MERGE_RULE} Use only facts in the brief and the proof list. Never name a framework. Where the shape gives choices with a slash, pick one. No spintax braces in the draft.
+
+${MUST}
+
+CYMATE WRITING RULES:
+${(rules || FALLBACK_RULES).slice(0, 20000)}
+
+CAMPAIGN BRIEF:
+${P.brief || S.ask}
+THE ANGLE: ${P.angle || "(none)"}
+WHAT THE PAIN COSTS THEM (true for every lead in the segment): ${P.why_now || "(work it out from the brief)"}
+REAL PROOF YOU MAY USE (never copy customer names from the brackets unless almost anyone knows them): ${(P.proof || []).join(" | ") || "(none found: describe what the client does and who it's for instead)"}
+THE PAIN THIS EMAIL TESTS (use this one only; the other two variations test other pains): ${probText(v) || "(work out the most real pain from the brief)"}.
+THE CORE LINE FOR THIS EMAIL (keep its four parts; you may reword it so it reads naturally): ${coreLine(v) || "(build it: Not sure if [PAIN], but we('ve helped [CASE STUDY]) [OUTCOME] with [WHAT WE DO, 1 to 5 words])"}
+  PAIN: ${coreOf(v).pain || "?"} | OUTCOME: ${coreOf(v).outcome || "?"} | WHAT WE DO (max 5 words, nowhere else in the email): ${coreOf(v).what || "?"} | CASE STUDY: ${coreOf(v).cs || (v.id === "M" ? "(the Medium puts it on its own proof line)" : "none")}
+${CORE_RULE}
+THEIR INDUSTRY'S WORDS: ${P.lingo ? `call the people they serve "${P.lingo.their_people}"; words they use: ${(P.lingo.their_words || []).join(", ")}; avoid: ${(P.lingo.avoid || []).join(", ")}` : "(use the word their industry uses for the people they serve)"}
+OFFER: ${P.offer || "(none)"}
+WHAT THIS CLIENT'S SMARTLEAD HISTORY SAYS: ${(P.learnings || []).join(" | ") || "(no history)"}
+CLIENT PREFERENCES (from this client's comments, always follow):
+${prefsText()}
+${base ? `\nCURRENT ${v.tag} EMAIL 1:\nSubject: ${base.subject}\n${base.email1}\n` : ""}
+${feedback ? `REMEMBER THE USER'S FEEDBACK, it comes first: ${feedback}` : "Write the first draft."}
+
+Reply with only JSON: ${n > 1 ? `an array of ${n} distinct options for Email 1 in this same shape, each {"subject": "...", "email1": "...", "why": "<one line>"}` :
+`{"subject": "<the best subject line, lowercase, 2 to 4 words>", "subject_alts": ["<at least 2 more>", "...", "..."], "email1": "<Email 1>",
+ "why": "<one line: what this draft does${feedback ? " differently" : ""}>"}`}`;
+}
+/* The tone check, built from Cymate's copy-reviewer skill: house rules plus "would a person say this out loud". */
+async function reviewCopy(label, what, json) {
+  const prompt = `You are Cymate's copy reviewer. Check this cold email copy (${label}) for tone first. Wesley's biggest issue with AI copy: it isn't conversational, it uses jargon, and nobody would say it out loud. The test: read it to someone with their eyes closed. Would they understand what's being offered, and does every sentence sound like something a person says in a normal conversation?
+
+Check, line by line: only the merge fields {{first_name}}, {{company_name}}, {{title}}, {{city}} and {{sender_first_name}} (flag and remove any other, like {{personalization}}, and any line that only fits one company), conversational and casual (contractions, "you guys", plain hedges), no jargon or writer phrases, no AI tells, no compliments or intensifiers, no dashes, one soft ask, subject lines 2 to 4 words lowercase, ${what}, and no fact that isn't in the brief.
+Then check the order: in every Email 1 the FIRST sentence after the greeting must be their pain ("not sure if ..."); if anything about us (a sender intro, "we haven't met", the client's name, what we do, a fact about their tools) comes before it, move it after the pain or cut it. Flag "we take it off your plate", "we handle it", "done for you" used as the outcome and replace them with the result they get. Flag an outcome promised to the reader ("we help you add", "we'll get you", "you'll add") and rewrite it as what the client did for others ("we help teams add", "this has helped teams like yours"). Flag any Email 1 with more than two sentences about us (we, our, the client's name) and cut it back to the reader's pain and outcome. Then check the things every email must do (below): ONE pain stated as the result they're missing (flag a pain stated as an action, like "skipping weekly emails", and rewrite it as the result, like "not getting enough repeat orders"; flag two pains in one line), the outcome right after it, and what the client does in one to five words (flag EVERY sentence or clause that describes the service, lists what the client does or explains how it works, e.g. "we warm your domains, build lead lists, write emails and book meetings" or "we build flows that sell on their own, like abandoned cart and win back": cut it to the outcome plus at most five words), spam words (flag and replace every one: $ and money symbols, "free", guarantees, urgency, "click here", "opportunity", ALL CAPS, "!!"), the reader's industry words (flag "buyers", "end users", "prospects" and any word for the people they serve that isn't the one their industry uses), the core line "Not sure if ..." in Email 1 (flag it if missing, if it says "on your radar", or if the problem is only an inconvenience like "[a task] is a hassle": rewrite it as what they lose if they do nothing), whether the reader would nod at that problem ("yeah, that happens to us"; flag rare, narrow or writer-worded problems and rewrite them in the buyer's words, keeping the same problem), and proof that backs the outcome (flag a usage count like "30,000 people use it" used as the proof and swap in the result number from the brief, e.g. the average saved; flag every customer name a stranger wouldn't know and rewrite it as their city, backers or category from the brief facts, keeping the numbers).
+Score how conversational it is from 1 to 10 (10 = sounds exactly like a person talking), and how specific it is from 1 to 10 (10 = a specific pain, a concrete fix, only recognizable proof). Both must reach ${MIN_SCORE}. Fix every line that fails or holds a score down, keeping the shape, the true facts and the merge fields, and score your fixed version too.
+
+${MUST}
+
+CYMATE WRITING RULES:
+${(rules || FALLBACK_RULES).slice(0, 20000)}
+CLIENT PREFERENCES: ${prefsText()}
+BRIEF FACTS: ${(S.plan?.brief || S.ask).slice(0, 4000)}
+
+COPY (JSON):
+${JSON.stringify(json)}
+
+Reply with only JSON: {"conversational_score": <1 to 10 for the copy as given>, "fixed_score": <1 to 10 for your fixed version>, "passes": <true if the copy as given needed no fixes>,
+ "specific_score": <1 to 10 for the copy as given>, "fixed_specific_score": <1 to 10 for your fixed version>,
+ "issues": [{"where": "<subject | email 1 | follow up 1 | follow up 2>", "kind": "<tone | pain not first | too much about us | pain as action | describes the service | unknown name | core line | spam word | industry word>", "line": "<the exact original words>", "problem": "<plain words: what's wrong>", "fix": "<the new words>"}],
+ "fixed": <the same JSON as COPY, with your fixes>}`;
+  const r = await sample.json(prompt, { cache: false });
+  return { score: Number(r.conversational_score) || null, fixedScore: Number(r.fixed_score) || null, spec: Number(r.specific_score) || null, fixedSpec: Number(r.fixed_specific_score) || null, passes: !!r.passes, issues: Array.isArray(r.issues) ? r.issues.slice(0, 12) : [], fixed: r.fixed || null };
+}
+/* Sentences over 20 words in any email body of the copy (merge fields count as one word). */
+function longOnes(c) {
+  const bodies = [c.email1, ...((c.followups || []).map(f => f.body))].filter(Boolean);
+  return bodies.flatMap(b => b.replace(/^\s*(hey|hi|hello)\b[^,\n]*,/i, "").replace(/\{\{[^}]+\}\}/g, "x").split(/(?<=[.?!])\s+|\n+/))
+    .map(x => x.trim()).filter(x => x.split(/\s+/).length > (/^not sure if\b/i.test(x) ? 30 : 20));  // Wesley's "Not sure if <pain>, but my company..." line may run to 30
+}
+/* Review, apply fixes, and repeat until the conversational score is at least MIN_SCORE (2 rounds at most). */
+async function toneLoop(label, what, json, ok) {
+  let cur = json, all = [], score = null, spec = null;
+  const good = (a, b) => (a || 0) >= MIN_SCORE && (b || 0) >= MIN_SCORE && !longOnes(cur).length;
+  for (let round = 0; round < 2; round++) {  // Cost: a 3rd round almost never moved the score
+    const rv = await reviewCopy(label, what + (longOnes(cur).length ? `. These sentences are over 20 words and MUST be split or cut: ${longOnes(cur).map(x => `"${x}"`).join(" ")}` : ""), cur);
+    if (rv.passes && good(rv.score, rv.spec)) { score = rv.score; spec = rv.spec; break; }
+    all = all.concat(rv.issues);
+    if (rv.fixed && ok(rv.fixed)) cur = rv.fixed;
+    score = rv.fixedScore || rv.score; spec = rv.fixedSpec || rv.spec;
+    if (good(score, spec)) break;
+  }
+  const lng = longOnes(cur);
+  return { copy: cur, review: { score, spec, long: lng.length, passes: !all.length, issues: all.slice(0, 12), below: (score || 0) < MIN_SCORE, specBelow: (spec || 0) < MIN_SCORE } };
+}
+async function writeCopy(v, feedback, base, target, skipReview, must) {
+  const keep = must || [...(v.feedback || []), ...(feedback && !(v.feedback || []).includes(feedback) ? [feedback] : [])];
+  await getRules();
+  const r = await sample.json(copyPrompt(v, feedback, base, target, 1), { cache: false });
+  if (!r.email1) throw { code: "invalid_json", message: "No email in the answer" };
+  let c = { subject: r.subject || "", subject_alts: (r.subject_alts || []).filter(s => s && s !== "..." && s !== r.subject), email1: r.email1, note: r.why || "", personalization: null };
+  if (!skipReview) {
+    try {
+      const t = await toneLoop(`${v.tag} Email 1`, `Email 1 under ${LIMIT[lenOf(v)]} words in the ${v.tag} shape, OPENING WITH THEIR PAIN as the first sentence after the greeting (move anything about us after it), at most two sentences about us${keep.length ? `. The user asked for these changes, which are already made: KEEP THEM, never undo or water them down when you fix tone: ${keep.join(" | ")}` : ""}`,
+        { subject: c.subject, subject_alts: c.subject_alts, email1: c.email1 }, f => !!f.email1);
+      c = { ...c, subject: t.copy.subject || c.subject, subject_alts: (t.copy.subject_alts || c.subject_alts).filter(Boolean), email1: t.copy.email1 };
+      c.review = t.review;
+    } catch (e) { c.review = { error: errText(e) }; }
+  }
+  if (must && must.length) {  // the user's comments are checked one by one on the final email, and applied if anything was missed
+    try { c = await applyCheck(v, must, c); } catch (e) { c.fbCheck = { error: errText(e) }; }
+  }
+  if (c.subject_alts.length < 2) {  // always at least 3 subject lines
+    const more = await sample.json(`Write ${3 - c.subject_alts.length} more cold email subject lines for this email. Lowercase, 2 to 4 words, look like an internal email, no clickbait, no dashes. Existing: ${[c.subject, ...c.subject_alts].join(" | ")}\n\nEmail:\n${c.email1}\n\nReply with only a JSON array of strings.`, { cache: false, modelTier: "quick" }).catch(() => []);
+    c.subject_alts = c.subject_alts.concat((Array.isArray(more) ? more : []).filter(s => typeof s === "string" && s.trim())).slice(0, 4);
+  }
+  return c;
+}
+/* Did the email really do what the user asked? Checked on the final email (after the tone check), and fixed if not. */
+async function applyCheck(v, must, c) {
+  const r = await sample.json(`The user gave these comments on a cold email and asked for a rewrite. Check the email below against EACH comment, literally.
+A comment to remove something (a name, a claim, a phrase) is only applied if it appears NOWHERE in the subject or the email, not even reworded. A comment to add, change or shorten something is only applied if the change is plain to see.
+
+THE USER'S COMMENTS (all of them must be applied):
+${must.map((f, i) => `${i + 1}. ${f}`).join("\n")}
+
+THE EMAIL (JSON):
+${JSON.stringify({ subject: c.subject, subject_alts: c.subject_alts, email1: c.email1 })}
+
+If every comment is applied, return the email unchanged. If any is not, rewrite only what's needed so every comment is applied, keeping the rest of the email, only the merge fields {{first_name}}, {{company_name}}, {{title}}, {{city}} and {{sender_first_name}}, plain conversational words, no dashes, and Email 1 under ${LIMIT[lenOf(v)]} words. Never bring back anything a comment asked to remove.
+
+Reply with only JSON: {"checks": [{"comment": "<the comment>", "applied_before": <true|false>, "how": "<plain words: where it shows in the final email>"}], "subject": "...", "subject_alts": ["..."], "email1": "..."}`, { cache: false });
+  const checks = Array.isArray(r.checks) ? r.checks : [];
+  const out = { ...c };
+  if (r.email1) { out.email1 = r.email1; out.subject = r.subject || c.subject; out.subject_alts = (Array.isArray(r.subject_alts) ? r.subject_alts : c.subject_alts).filter(x => x && x !== out.subject); }
+  out.fbCheck = { fixed: checks.filter(x => x.applied_before === false).map(x => x.comment), checks };
+  return out;
+}
+/* The two follow ups, shared by both Email 1s (only Email 1 is A/B tested). */
+async function writeFollowups(feedback) {
+  await getRules();
+  const P = S.plan || {}, mails = S.variants.map(v => { const x = v.versions[v.current] || {}; return `${v.tag}:\n${x.email1 || ""}`; }).join("\n\n"), cur = curFU();
+  const r = await sample.json(`You write ${fuN() === 1 ? "the ONE follow up (the CSM chose one)" : "the two follow ups"} of a Cymate cold email campaign. They are the SAME for both Email 1 variations below (only Email 1 is A/B tested), so each must make sense after either of them and stand alone (the reader may not have read Email 1).
+THE OFFER IS THE SAME IN EVERY EMAIL (Wesley, Dec 2): the offer is "${P.core?.outcome || "(the outcome with its number)"}"${P.core?.what_we_do ? ` with ${String(P.core.what_we_do).replace(/^(with|by|through|using)\s+/i, "")}` : ""}. ${fuN() === 1 ? "The follow up says" : "Both follow ups say"} this same offer again, with its number, in fresh words. Don't invent a new angle or a new offer.
+${fuN() === 1 ? `Follow up 1 (day +3), the only one: the offer again with its number, plus one proof point that backs it, opens the way people do ("Btw," / "Forgot to mention,"), then a soft close that leaves the door open, under ${FU_LIMIT[0]} words, one soft ask.` : `Follow up 1 (day +3): the offer again, plus one proof point that backs it, opens the way people do ("Btw," / "Forgot to mention,"), under ${FU_LIMIT[0]} words, one soft ask.
+Follow up 2 (day +4 after that): a soft breakup that still names the offer and its number and leaves the door open, under ${FU_LIMIT[1]} words.`}
+${fuN() === 1 ? "It threads" : "Both thread"} as replies (no subject, no sign off). Never "just checking in", "bumping this", "following up on my last email". Casual conversation, the read-aloud test, no jargon, no dashes, no pattern interrupt, only facts in the brief and proof list.
+
+${MUST}
+THEIR INDUSTRY'S WORDS: ${P.lingo ? `"${P.lingo.their_people}", ${(P.lingo.their_words || []).join(", ")}` : "(their industry's word for the people they serve)"}
+THE TWO PROBLEMS THE EMAIL 1s TEST: ${(P.problems || []).map(x => x.problem).join(" | ") || "(from the brief)"}. The follow ups are shared, so don't lean on just one of them: talk about the problem in a way that fits all three, and repeat the offer.
+
+CYMATE WRITING RULES:
+${(rules || FALLBACK_RULES).slice(0, 20000)}
+CAMPAIGN BRIEF:
+${P.brief || S.ask}
+REAL PROOF YOU MAY USE: ${(P.proof || []).join(" | ") || "(none)"}
+OFFER: ${P.offer || "(none)"}
+CLIENT PREFERENCES: ${prefsText()}
+THE THREE EMAIL 1s:
+${mails}
+${cur.length ? `\nCURRENT FOLLOW UPS:\n${cur.map((f, i) => `Follow up ${i + 1}: ${f.body}`).join("\n")}\n` : ""}
+${feedback ? "FEEDBACK TO APPLY: " + feedback : "Write the first draft."}
+
+Reply with only JSON: {"followups": ${fuJson()}}`, { cache: false });
+  let f = (r.followups || []).filter(x => x && x.body).slice(0, fuN());
+  if (!f.length) throw { code: "invalid_json", message: "No follow ups in the answer" };
+  let review = null;
+  try {
+    const t = await toneLoop(fuN() === 1 ? "the follow up, shared by both emails" : "the two follow ups, shared by both emails", `${fuN() === 1 ? `follow up 1 under ${FU_LIMIT[0]} words, it stands alone` : `follow up 1 under ${FU_LIMIT[0]} words and follow up 2 under ${FU_LIMIT[1]}, both stand alone`} with no bumps`,
+      { followups: f }, x => Array.isArray(x.followups) && x.followups.length);
+    f = t.copy.followups.slice(0, fuN()); review = t.review;
+  } catch (e) { review = { error: errText(e) }; }
+  return { followups: f, review };
+}
+
+/* ---------- QA (stage 3 checks plus house style, limits by length tag) ---------- */
+function syl(w) { w = w.toLowerCase().replace(/[^a-z]/g, ""); if (!w) return 0; if (w.length <= 3) return 1; w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, ""); const m = w.match(/[aeiouy]{1,2}/g); return m ? m.length : 1; }
+function qa(body, subject, max, first) {
+  const f = [], b = body || "";
+  const words = b.split(/\s+/).filter(Boolean).length;
+  const text = b.replace(/^\s*(hey|hi|hello)\b[^,\n]*,/i, "").replace(/\{\{[^}]+\}\}/g, "x");
+  const sents = text.split(/[.?!]+\s|\n+/).map(s => s.trim()).filter(s => s.split(/\s+/).length > 2);
+  const ws = text.split(/\s+/).filter(Boolean), sy = ws.reduce((a, w) => a + syl(w), 0);
+  const grade = sents.length && ws.length ? Math.max(0, 0.39 * (ws.length / sents.length) + 11.8 * (sy / ws.length) - 15.59) : 0;
+  const longest = Math.max(0, ...sents.filter(s => !(/^not sure if\b/i.test(s) && s.split(/\s+/).length <= 30)).map(s => s.split(/\s+/).length));
+  const bm = badMerge(b + " " + (subject || "")); if (bm.length) f.push(["bad", "merge field not allowed: " + bm.map(x => `{{${x}}}`).join(", ")]);
+  if (/ [-–—] |[–—]/.test(b)) f.push(["bad", "dash"]);
+  if (/https?:\/\/|www\./i.test(b)) f.push(["bad", "link"]);
+  if (/\b(really|very|extremely|incredibly|super|truly|absolutely)\b/i.test(b)) f.push(["warn", "intensifier"]);
+  if (first && !/^\s*(hey\s+)?\{\{first_name\}\},/i.test(b)) f.push(["warn", "doesn't open with {{first_name}}"]);
+  const jw = [...new Set((b.match(BANNED) || []).map(w => w.toLowerCase()))]; if (jw.length) f.push(["bad", "jargon: " + jw.join(", ")]);
+  if (subject && subject !== subject.toLowerCase() && !/\{\{/.test(subject)) f.push(["warn", "subject not lowercase"]);
+  if (longest > 20) f.push(["warn", `${longest} word sentence (keep under 20)`]);
+  if (first && !/not sure if\b/i.test(b)) f.push(["warn", "no \"not sure if [pain]\" core line"]);
+  if (first) {
+    const body1 = b.replace(/^\s*(hey|hi|hello)?\s*\{\{first_name\}\},?\s*/i, "").replace(/^\s*(hey|hi|hello)\b[^,\n]*,\s*/i, "").trim();
+    const s1 = (body1.split(/(?<=[.?!])\s+|\n+/)[0] || "").split(/,?\s+but\s+/i)[0];  // "not sure if [pain], but we..." is fine
+    if (!/not sure if|correct me if|let me know if/i.test(s1) || /\b(we|we've|we're|our|haven't met)\b/i.test(s1) || (S.client && s1.toLowerCase().includes(S.client.toLowerCase()))) f.push(["bad", "doesn't open with their pain"]);
+    const us = body1.split(/(?<=[.?!])\s+|\n+/).filter(x => /\b(we|we've|we're|our|us)\b/i.test(x) || (S.client && x.toLowerCase().includes(S.client.toLowerCase()))).length;
+    if (us > 2) f.push(["warn", `${us} sentences about us (keep it to 2)`]);
+  }
+  const what = (S.plan?.core?.what_we_do || "").trim();
+  const what2 = what.replace(/^(with|by|through|using)\s+/i, "");
+  if (first && what2 && what2.split(/\s+/).length <= 5 && !b.toLowerCase().includes(what2.toLowerCase())) f.push(["warn", `core line doesn't say "${what2}"`]);
+  if (/not sure if\b[^.?!\n]*on your radar/i.test(b)) f.push(["warn", "\"on your radar\" in the problem line"]);
+  if (b.trim() && !NUM.test(text)) f.push(["warn", "no number: say the offer with its number"]);
+  const sp = [...new Set([...(subject || "").matchAll(SPAM), ...b.matchAll(SPAM)].map(m => m[0].toLowerCase()))]; if (sp.length) f.push(["bad", "spam words: " + sp.join(", ")]);
+  if (/\b(we|we'?ll|we can|we will|i'?ll|i can)\s+(help|get|bring|add|make|book|grow)\s+you\b|\byou'?ll (add|get|see|make|grow)\b/i.test(b)) f.push(["warn", "promises the reader: say what we did for others (\"we help teams ...\", \"this has helped teams like yours ...\")"]);
+  if (/%|\bper ?cent\b/i.test((subject || "") + " " + b)) f.push(["bad", "percentage: say a real number (meetings, deals, revenue), not a %"]);
+  const gw = [...new Set([...b.matchAll(GENERIC)].map(m => m[0].toLowerCase()))]; if (gw.length) f.push(["warn", "use their industry's word, not: " + gw.join(", ")]);
+  const vague = b.match(/\b(sets? up and runs?|builds? and fix(es)?|for big brands|help(s|ed)? (you |companies |teams )?(grow|with (the|your|their) \w+[.?,]))/i);
+  if (vague) f.push(["warn", `vague offer: "${vague[0].replace(/[.?,]$/, "")}"`]);
+  const svc = text.split(/(?<=[.?!])\s+|\n+/).find(x => /\b(we|we're|we've|our team|my company)\b/i.test(x) && (x.match(/,/g) || []).length >= 2 && /\band\b/i.test(x) && !/^not sure if/i.test(x.trim()));
+  if (svc) f.push(["warn", `describes the service: "${svc.trim().slice(0, 60)}${svc.trim().length > 60 ? "..." : ""}"`]);
+  if (first && /not sure if\b[^.?!\n]*\b(skipping|not sending|not doing|paying (an|for)|using)\b/i.test(b)) f.push(["warn", "pain reads like an action: say the result they're missing"]);
+  return { f, words, grade, max };
+}
+function meter(q) { return `<span class="meter"><span class="${q.words > q.max ? "over" : ""}">${q.words}/${q.max} words</span> · <span class="${q.grade > 6.5 ? "over" : ""}">grade ${q.grade.toFixed(1)}</span></span>` + (q.f.length ? q.f.map(([k, t]) => `<span class="chip ${k}">${esc(t)}</span>`).join("") : `<span class="chip good">no jargon</span>`); }
+
+/* ---------- render ---------- */
+/* ---------- the builder: copy from an approved lead search, and lead search from this brief ---------- */
+function pickLeads(n = 3) {  // next leads of the approved search, one per company, not tested yet: no AI Ark credits
+  const done = new Set((S.tested || []).map(e => (e || "").toLowerCase())), cos = new Set(), out = [];
+  for (const l of S.source?.leads || []) {
+    const co = (l.domain || l.company || "").toLowerCase();
+    if (!l.email || done.has(l.email.toLowerCase()) || cos.has(co)) continue;
+    cos.add(co); out.push(l); if (out.length >= n) break;
+  }
+  S.tested = [...done, ...out.map(l => l.email.toLowerCase())];
+  return out.length ? { leads: out } : { leads: [], message: "Every lead in the approved search has been tested. Pull more in Lead Search." };
+}
+function renderSource() {
+  const src = S.source, el = $("sourceNote"), lbl = $("withLeads")?.parentElement;
+  el.hidden = !src;
+  if (src) el.innerHTML = `Using the approved lead search <a href="/leads.html#${esc(src.id)}">${esc(src.campaign || src.id)}</a>: ${src.leads.length} leads with verified emails. Real-lead previews take 3 of them at a time, so they cost no AI Ark credits. <button class="btn ghost" id="dropSource" style="padding:2px 8px;font-size:12px">Stop using it</button>`;
+  if ($("dropSource")) $("dropSource").onclick = () => { delete S.source; delete S.tested; renderSource(); touch(); };
+  if (lbl) lbl.lastChild.textContent = src ? " Also show the copy on 3 leads from the approved search (no credits)" : " Also show the copy on 3 matching leads from AI Ark (about 5 AI Ark credits; filling the copy costs nothing)";
+  const t = $("toLeads"), spec = S.plan?.lead_search;
+  t.hidden = !!src || !spec;
+  if (!t.hidden) {
+    t.innerHTML = `Next: <a href="/leads.html#new" id="toLeadsA">build the lead list from this brief in Lead Search</a> (filled in for you; you check it in AI Ark and send it for review).`;
+    $("toLeadsA").onclick = () => { try { localStorage.setItem("gtm:prefill", JSON.stringify({ client: S.client, campaign: (S.ask || "").split(/[.\n]/)[0].slice(0, 60), spec })); } catch {} };
+  }
+}
+async function useSearch(id) {
+  const key = (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })();
+  const r = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": key }, body: JSON.stringify({ action: "get", id }) });
+  const js = await r.json().catch(() => ({}));
+  if (!r.ok || !js.search) { $("goNote").innerHTML = `<span class="err">Couldn't open lead search ${esc(id)}: ${esc(js.error || r.status)}</span>`; return; }
+  if (!(js.leads || []).length) {
+    $("client").value = js.search.client; if (js.search.client !== S.client) await loadStudio(js.search.client, (await window.gtmSession.ready)?.campaign || js.search.campaign || "");
+    $("goNote").innerHTML = `<span class="note">The lead list ${esc(js.search.campaign || id)} has no leads yet, so real-lead previews will find their own 3 leads in AI Ark.</span>`; return;
+  }
+  const s = js.search;
+  $("client").value = s.client;
+  if (s.client !== S.client) await loadStudio(s.client, (await window.gtmSession.ready)?.campaign || s.campaign || "");
+  if (S.source?.id !== s.id) { S.source = { id: s.id, campaign: s.campaign, filters: s.filters, leads: js.leads }; S.tested = []; }
+  if (!S.ask) { S.ask = `Campaign: ${s.campaign || ""}. Who: ${s.filters.filter(f => !/exclude/i.test(f.filter)).map(f => f.filter.replace(/ · include/, "") + ": " + f.value.replace(/\s*\(\w+ Match\)/, "")).join("; ")}.\nOffer: \nGoal: book a meeting.`; $("ask").value = S.ask; }
+  renderSource(); touch();
+  history.replaceState(null, "", location.pathname);
+}
+function renderAll() { renderSource(); renderFw(); renderSources(); renderCopy(); renderTests(); renderReview(); renderChat(); }
+function renderFw() {
+  const P = S.plan, el = $("fwPanel");
+  if (!P) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = staleHtml() + `<h2><span class="step">2</span>The angle</h2>
+    <div class="note">One plain sentence every email is built on. Edit it and rewrite the copy if it's off.</div>
+    <textarea id="angleIn" rows="2" style="margin-top:8px">${esc(P.angle || "")}</textarea>
+    <div id="shipList" style="margin-top:12px"></div>
+    <h3 style="margin-top:12px">The core line: pain and outcome</h3>
+    <div class="note">Every Email 1 is built on "Not sure if <b>pain</b>, but we've helped <b>case study</b> <b>outcome</b> with <b>what we do</b>." Sell the pain and the outcome; what the client does gets five words at most. Short A and Short B each test a different pain.</div>
+    <div class="grid2" style="margin-top:6px">
+      <div><label for="coreWhat">What we do <span class="note" id="coreWhatN"></span></label><input type="text" id="coreWhat" value="${esc(P.core?.what_we_do || "")}" placeholder="e.g. outbound" data-nolinks></div>
+      <div><label for="coreCs">Case study <span class="note">(optional)</span></label><input type="text" id="coreCs" value="${esc(P.core?.case_study || "")}" placeholder="e.g. over 150 YC and a16z backed startups" data-nolinks></div>
+    </div>
+    ${(P.problems || []).slice(0, 2).map((x, i) => `<div class="grid2" style="margin-top:6px">
+      <div><label for="probIn${i}">${esc(VARS[i]?.tag || "")}: pain <span class="note">(the result they're missing)</span></label><input type="text" id="probIn${i}" value="${esc(x.problem || "")}" data-nolinks></div>
+      <div><label for="outIn${i}">Outcome</label><input type="text" id="outIn${i}" value="${esc(x.outcome || x.fix || P.core?.outcome || "")}" data-nolinks></div></div>
+      <div class="note" id="coreLine${i}" style="margin:2px 0 0"></div>`).join("")}
+    <div class="row" style="margin-top:8px"><button class="btn" id="angleGo">Rewrite both with this angle and these core lines</button><span class="note" id="angleNote"></span></div>
+    ${P.why_now ? `<div class="note" style="margin-top:10px"><b>What the pain costs them (the same for every lead):</b> ${esc(P.why_now)}</div>` : ""}
+    <div class="ctx" style="margin-top:12px">
+      <div><h3>Proof the short emails lead with</h3><ul class="tight">${(P.proof || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>No real testimonial found. Add one to the brief.</li>"}</ul></div>
+      <div><h3>Offer</h3><div>${esc(P.offer || "No offer found")}</div>
+        ${(S.prefs || []).length ? `<h3 style="margin-top:10px">Client preferences</h3><ul class="tight">${S.prefs.map((x, i) => `<li>${esc(x)} <button class="btn ghost" data-delpref="${i}" style="padding:0 6px;font-size:11px">remove</button></li>`).join("")}</ul>` : ""}</div>
+    </div>
+    ${P.open_questions?.length ? `<div class="note" style="margin-top:10px"><b>Confirm before sending:</b> ${P.open_questions.map(esc).join(" · ")}</div>` : ""}`;
+  $("angleIn").addEventListener("input", () => { P.angle = $("angleIn").value; touch(); });
+  P.core = P.core || {};
+  const showList = () => {
+    const L = checklist();
+    $("shipList").innerHTML = `<h3>The checklist <span class="chip ${L.ship ? "good" : "warn"}">${L.ship ? "ready to ship" : "not ready"}</span></h3>
+      <div class="note">Wesley: for every client we need these, with an actual number. If they're all here, we ship.</div>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${L.items.map(i => `<span class="chip ${i.ok ? "good" : i.optional ? "" : "bad"}" title="${esc(i.why)}">${i.ok ? "✓" : i.optional ? "○" : "✗"} ${esc(i.k)}${i.optional ? " (optional)" : ""}</span>`).join("")}</div>
+      ${L.items.filter(i => !i.ok && !i.optional).map(i => `<div class="note"><b>${esc(i.k)}:</b> ${esc(i.why)}</div>`).join("")}
+      <div class="row" style="margin-top:6px"><button class="btn ghost" id="saveList">Save as ${esc(S.client)}'s checklist</button><span class="note" id="saveListNote">${Object.values(savedChecklist()).some(Boolean) ? "A saved checklist exists: new campaigns start from it." : "Saved checklists are reused by every new campaign for this client."}</span></div>`;
+    $("saveList").onclick = async () => {
+      const ps = P.problems || [], ck = { pain: ps[0]?.problem || "", outcome: ps[0]?.outcome || P.core.outcome || "", what_we_do: P.core.what_we_do || "", case_study: P.core.case_study || "", followups: String(fuN()) };
+      try {
+        const r = await fetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() },
+          body: JSON.stringify({ action: "save", name: S.client, checklist: ck, who: whoAmI() }) });
+        const js = await r.json(); if (!r.ok) throw new Error(js.error);
+        CLIENTS = CLIENTS.filter(x => x.name.toLowerCase() !== S.client.toLowerCase()).concat(js.client);
+        $("saveListNote").textContent = "Saved. New campaigns for this client start from it.";
+      } catch (e) { $("saveListNote").innerHTML = `<span class="err">${esc(e.message || "Couldn't save")}</span>`; }
+    };
+  };
+  const showCore = () => {
+    showList();
+    const n = (P.core.what_we_do || "").trim().split(/\s+/).filter(Boolean).length;
+    $("coreWhatN").innerHTML = n > 5 ? `<span class="err">${n} words: keep it to 5</span>` : n ? `${n} of 5 words` : "";
+    (P.problems || []).slice(0, 2).forEach((x, i) => { const v = S.variants[i] || { id: VARS[i]?.id }; const l = coreLine(v); if ($("coreLine" + i)) $("coreLine" + i).textContent = l ? "→ " + l : ""; });
+  };
+  $("coreWhat").addEventListener("input", () => { P.core.what_we_do = $("coreWhat").value; showCore(); touch(); });
+  $("coreCs").addEventListener("input", () => { P.core.case_study = $("coreCs").value; showCore(); touch(); });
+  (P.problems || []).slice(0, 2).forEach((x, i) => {
+    const el = $("probIn" + i); if (el) el.addEventListener("input", () => { x.problem = el.value; showCore(); touch(); });
+    const eo = $("outIn" + i); if (eo) eo.addEventListener("input", () => { x.outcome = eo.value; showCore(); touch(); });
+  });
+  showCore();
+  $("angleGo").onclick = async () => {
+    P.angle = $("angleIn").value.trim(); $("angleGo").disabled = true; $("angleNote").innerHTML = `<span class="spin"></span> Rewriting both`;
+    const r = await Promise.allSettled(S.variants.map(async v => { const nv = await writeCopy(v, "Rewrite around this angle: " + P.angle + (coreLine(v) ? `. Build it on this core line (keep its pain, outcome, what we do and case study): ${coreLine(v)}` : ""), v.versions[v.current], "all"); v.versions.push({ ...nv, by: "New angle", note: P.angle, at: Date.now() }); v.current = v.versions.length - 1; }));
+    renderCopy(); touch(); $("angleGo").disabled = false;
+    const bad = r.find(x => x.status === "rejected"); $("angleNote").innerHTML = bad ? `<span class="err">${esc(errText(bad.reason))}</span>` : "Done";
+  };
+  el.querySelectorAll("[data-delpref]").forEach(b => b.onclick = () => { S.prefs.splice(+b.dataset.delpref, 1); renderFw(); touch(); });
+}
+function renderSources() {
+  const P = S.plan, el = $("srcPanel");
+  if (!P) { el.hidden = true; return; }
+  el.hidden = false;
+  const L = S.ctx?.learn, R = S.ctx?.research;
+  const perf = L?.performance?.length ? `<div class="tablewrap"><table><thead><tr><th>Campaign</th><th>Status</th><th class="num">Leads sent</th><th class="num">Reply %</th><th class="num">Positive %</th></tr></thead><tbody>${L.performance.slice(0, 15).map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.status)}</td><td class="num">${Number(r.unique_leads_sent).toLocaleString()}</td><td class="num">${Number(r.reply_rate).toFixed(2)}</td><td class="num">${Number(r.positive_rate).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const lib = R?.market?.brief ? `<details><summary>Market research <span class="note">${esc(R.market.mode || "quick")}</span></summary><pre class="brief" style="margin:0">${esc(R.market.brief)}</pre></details>` : "";
+  el.innerHTML = `<summary>What the research and Smartlead said <span class="note">${(P.research_used || []).length} research points · ${(P.learnings || []).length} Smartlead learnings</span></summary>
+    <div class="inner">
+      <div class="ctx">
+        <div><h3>Used from the market research</h3><ul class="tight">${(P.research_used || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>No market research for this client yet</li>"}</ul></div>
+        <div><h3>Learned from Smartlead</h3><ul class="tight">${(P.learnings || []).map(x => `<li>${esc(x)}</li>`).join("") || "<li>No sent campaigns to learn from</li>"}</ul></div>
+      </div>
+      ${perf ? `<div><h3 style="font-size:12.5px;margin-bottom:6px">Smartlead campaigns</h3>${perf}<div class="hint">Rates per unique lead sent.</div></div>` : ""}
+      ${lib ? `<div>${lib}</div>` : ""}
+    </div>`;
+}
+const BRIEF_KEYS = ["CLIENT", "OFFER", "OUTCOME FOR THE READER", "UNIQUE MECHANISM", "RISK REDUCTION", "PROOF", "PAIN POINTS", "BANNED WORDS AND TOPICS", "SEGMENTS", "SOFT CTA", "SUBJECT LINES"];
+function briefFields(text) {
+  const out = [], re = new RegExp("^\\s*(" + BRIEF_KEYS.join("|") + ")\\s*:\\s*", "i");
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const m = line.match(re);
+    if (m) out.push([m[1].toUpperCase(), line.slice(m[0].length)]);
+    else if (out.length && line.trim()) out[out.length - 1][1] += (out[out.length - 1][1] ? "\n" : "") + line.trim();
+  }
+  return out.length ? out : [["BRIEF", String(text || "")]];
+}
+function renderCopy() {
+  const el = $("copyPanel");
+  if (!S.variants.length) { el.hidden = true; return; }
+  el.hidden = false;
+  const haveAll = S.variants.every(v => v.versions.length);
+  el.innerHTML = `<h2><span class="step">3</span>Copy <span class="note">Short A vs Short B</span></h2>
+    <div class="vargrid">${S.variants.map((v, k) => variantHtml(v, k)).join("")}</div>
+    ${fuHtml()}
+    <div class="iter">
+      <label for="fbAll" style="margin:0">Feedback for both</label>
+      <textarea id="fbAll" rows="2" placeholder="e.g. simpler words, lead with the 150 companies proof, softer ask"></textarea>
+      <div class="row"><button class="btn primary" id="rwAll" ${haveAll ? "" : "disabled"}>Rewrite both</button>
+        <button class="btn ghost" id="cpAll" ${haveAll ? "" : "disabled"} title="Copies the two emails and follow ups as one real AI Ark prospect would get them">Copy all</button><span class="note" id="allNote"></span></div>
+    </div>`;
+  S.variants.forEach((v, k) => bindVariant(v, k));
+  document.querySelectorAll("[data-delfb]").forEach(a => a.onclick = e => { e.preventDefault(); const [k, i] = a.dataset.delfb.split(":").map(Number); S.variants[k].feedback.splice(i, 1); renderCopy(); touch(); });
+  bindFU();
+  $("rwAll").onclick = async () => {
+    const fb = $("fbAll").value.trim() || "Make each one tighter and more likely to get a reply"; $("allNote").innerHTML = `<span class="spin"></span> Rewriting both`;
+    $("rwAll").disabled = true;
+    const typed = $("fbAll").value.trim();
+    const r = await Promise.allSettled(S.variants.map(async v => { const must = typed ? [...(v.feedback || []).filter(f => f !== typed), typed] : (v.feedback || []);
+        const nv = await writeCopy(v, fb, v.versions[v.current], "all", false, must.length ? must : null); v.versions.push({ ...nv, by: "Rewrite", note: "All: " + fb, at: Date.now() }); v.current = v.versions.length - 1;
+        if (typed) v.feedback = [...(v.feedback || []).filter(f => f !== typed), typed].slice(-10);
+        v.rwStatus = rwLine(typed, nv.fbCheck); })
+      .concat([(async () => { const f = await writeFollowups(fb); pushFU(f.followups, "Rewrite", "All: " + fb, f.review); })()]));
+    renderCopy(); touch();
+    const bad = r.find(x => x.status === "rejected");
+    if (bad) $("allNote").innerHTML = `<span class="err">${esc(errText(bad.reason))}</span>`;
+    else { if ($("allNote")) $("allNote").innerHTML = typed ? `<span class="ok">✓</span> Both rewritten based on your comments` : `<span class="ok">✓</span> Both rewritten`; await afterRewrite(S.variants.filter(v => v.versions.length)); }
+  };
+  $("cpAll").onclick = async () => {
+    const txt = copyAllText();
+    try { await navigator.clipboard.writeText(txt); $("cpAll").textContent = "Copied"; } catch { $("cpAll").textContent = "Copy blocked"; }
+    setTimeout(() => { if ($("cpAll")) $("cpAll").textContent = "Copy all"; }, 2000);
+  };
+}
+function reviewHtml(x) {
+  const r = x && x.review; if (!r) return "";
+  if (r.error) return `<div class="pers"><span class="chip warn">tone check didn't run</span> ${esc(r.error)}</div>`;
+  const good = r.passes || !(r.issues || []).length;
+  const sc = (r.score ? `<span class="chip ${r.below ? "bad" : "good"}">conversational ${r.score}/10${r.below ? `, below ${MIN_SCORE}` : ""}</span>` : "")
+    + (r.spec ? `<span class="chip ${r.specBelow ? "bad" : "good"}">specific ${r.spec}/10${r.specBelow ? `, below ${MIN_SCORE}` : ""}</span>` : "")
+    + (r.long ? `<span class="chip warn">${r.long} sentence${r.long === 1 ? "" : "s"} over 20 words</span>` : "");
+  return `<details class="pers"><summary>${sc} <span class="note">${good ? "nothing needed fixing" : `review fixed ${r.issues.length} line${r.issues.length === 1 ? "" : "s"}`}</span></summary>
+    ${(r.issues || []).length ? `<ul class="tight" style="margin-top:6px">${r.issues.map(i => `<li><b>${esc(i.where)}</b>${i.kind && i.kind !== "tone" ? ` <span class="chip warn">${esc(i.kind)}</span>` : ""}: "${esc(i.line)}"<br>${esc(i.problem)}<br>Now: <i>${esc(i.fix)}</i></li>`).join("")}</ul>` : `<div class="note" style="margin-top:6px">Nothing needed fixing.</div>`}</details>`;
+}
+function variantHtml(v, k) {
+  const x = v.versions[v.current], L = lenOf(v);
+  const pr = probFor(v);
+  const head = `<div class="vhead"><span class="len len-${L.toLowerCase()}">${v.tag}</span><b>${esc(nameOf(v))}</b>${v.id === "A" ? ` <span class="chip good" title="Short, to the point copy tends to beat the medium">recommended</span>` : ""}${pr ? ` <span class="note">tests: "${esc(pr.problem)}"</span>` : ""}</div>`;
+  if (!x) return `<div class="variant">${head}<div class="note" style="padding:12px"><span class="spin"></span> Writing and tone checking the ${v.tag} email</div></div>`;
+  const q1 = qa(x.email1, x.subject, LIMIT[L], true);
+  return `<div class="variant">${head}
+    <div class="versions" style="padding:8px 10px 0">${v.versions.map((y, i) => `<button class="vbtn" data-k="${k}" data-v="${i}" aria-pressed="${i === v.current}" title="${esc(y.by + (y.note ? ": " + y.note : ""))}">v${i + 1}</button>`).join("")}<span class="vnote">${esc(x.by)}${x.note ? ": " + esc(x.note) : ""}</span></div>
+    <div class="mail"><div class="mh"><b>Email 1</b><span class="note">${1 + (x.subject_alts?.length || 0)} subject lines, click one to use it</span></div>
+      <input type="text" class="subj" id="e${k}-subject" value="${esc(x.subject)}" aria-label="Subject">
+      ${x.subject_alts?.length ? `<div class="mf">${x.subject_alts.map((s, i) => `<button class="btn ghost" data-k="${k}" data-subj="${i}" style="padding:2px 9px;font-size:12.5px">${esc(s)}</button>`).join("")}</div>` : ""}
+      <textarea class="body" id="e${k}-email1" rows="${L === "SHORT" ? 8 : 10}" aria-label="Email 1">${esc(x.email1)}</textarea>
+      <div class="mf" id="q${k}-1">${meter(q1)}</div></div>
+    ${reviewHtml(x)}
+    ${persHtml(x)}
+    <div class="vfoot">
+      <textarea id="fb${k}" rows="2" placeholder="Feedback for ${v.tag} Email 1" aria-label="Feedback for ${v.tag} Email 1"></textarea>
+      <div class="row">
+        <button class="btn primary" data-act="rw" data-k="${k}">Rewrite</button>
+        <button class="btn" data-act="opts" data-k="${k}">3 options</button>
+        <span class="note" id="n${k}">${v.rwStatus || ""}</span>
+      </div>
+      ${(v.feedback || []).length ? `<div class="note" style="margin-top:4px">Your comments on this email (applied to every rewrite and the lead examples): ${v.feedback.map((f, i) => `<span class="chip">${esc(f)} <a href="#" data-delfb="${k}:${i}" title="Stop applying this comment" style="color:inherit">×</a></span>`).join(" ")}</div>` : ""}
+      <div class="opts" id="o${k}"></div>
+    </div></div>`;
+}
+function fuHtml() {
+  const F = S.fu || { versions: [] }, cur = F.versions[F.current];
+  if (!cur && !S.variants.every(v => v.versions.length)) return "";
+  if (!cur) return `<div class="mail" style="margin-top:12px"><div class="note" style="padding:10px"><span class="spin"></span> Writing ${fuWord()}</div></div>`;
+  return `<div class="variant" style="margin-top:12px"><div class="vhead"><b>Follow ups</b>${fuSeg("fuPick", fuN())}<span class="note">the same for Short A and Short B</span></div>
+    <div class="versions" style="padding:8px 10px 0">${F.versions.map((y, i) => `<button class="vbtn" data-fuv="${i}" aria-pressed="${i === F.current}" title="${esc(y.by + (y.note ? ": " + y.note : ""))}">v${i + 1}</button>`).join("")}<span class="vnote">${esc(cur.by)}${cur.note ? ": " + esc(cur.note) : ""}</span></div>
+    ${cur.followups.map((f, i) => `<div class="mail"><div class="mh"><b>Follow up ${i + 1}</b><span class="note">day +${esc(f.delay_days)} · threads as a reply</span></div>
+      <textarea class="body" id="fu${i}" rows="3" style="min-height:80px" aria-label="Follow up ${i + 1}">${esc(f.body)}</textarea><div class="mf" id="qfu${i}">${meter(qa(f.body, "", FU_LIMIT[i] || 50, false))}</div></div>`).join("")}
+    ${reviewHtml(cur)}
+    <div class="vfoot"><textarea id="fbFU" rows="2" placeholder="Feedback for the follow ups" aria-label="Feedback for the follow ups"></textarea>
+      <div class="row"><button class="btn primary" id="rwFU">Rewrite follow ups</button><span class="note" id="nFU"></span></div></div></div>`;
+}
+function bindFU() {
+  const root = $("copyPanel"), F = S.fu; if (!F || !F.versions.length) return;
+  root.querySelectorAll("[data-fuv]").forEach(b => b.onclick = () => { F.current = +b.dataset.fuv; renderCopy(); touch(); });
+  let t;
+  root.querySelectorAll('[id^="fu"]').forEach(inp => inp.tagName === "TEXTAREA" && inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => {
+    const cur = F.versions[F.current], f = cur.followups.map((x, i) => ({ ...x, body: $("fu" + i)?.value ?? x.body }));
+    if (cur.by === "Your edit") cur.followups = f; else pushFU(f, "Your edit", "edited v" + (F.current + 1));
+    f.forEach((x, i) => { const q = $("qfu" + i); if (q) q.innerHTML = meter(qa(x.body, "", FU_LIMIT[i] || 50, false)); }); touch();
+  }, 600); }));
+  root.querySelectorAll('input[name="fuPick"]').forEach(r => r.onchange = async () => {
+    const n = +r.value; S.fuN = n; if (S.ck) S.ck.followups = String(n); touch();
+    root.querySelectorAll('input[name="fuPick"]').forEach(x => x.disabled = true); $("nFU").innerHTML = `<span class="spin"></span> Rewriting as ${n === 1 ? "one follow up" : "two follow ups"}`;
+    try { if (Object.values(savedChecklist()).some(Boolean)) { const r = await fetch("/api/clients", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() },
+        body: JSON.stringify({ action: "save", name: S.client, checklist: { ...savedChecklist(), followups: String(n) }, who: whoAmI() }) });
+        const js = await r.json(); if (r.ok) CLIENTS = CLIENTS.filter(x => x.name.toLowerCase() !== S.client.toLowerCase()).concat(js.client); } } catch {}
+    try { const f = await writeFollowups(n === 1 ? "The campaign now sends ONE follow up: fold the proof and a soft close into it." : "The campaign now sends TWO follow ups: a proof follow up, then a soft breakup."); pushFU(f.followups, "Rewrite", n === 1 ? "1 follow up" : "2 follow ups", f.review); renderCopy(); touch(); }
+    catch (e) { $("nFU").innerHTML = `<span class="err">${esc(errText(e))}</span>`; root.querySelectorAll('input[name="fuPick"]').forEach(x => x.disabled = false); }
+  });
+  const b = $("rwFU"); if (b) b.onclick = async () => {
+    const fb = $("fbFU").value.trim() || "Make them shorter and more likely to get a reply"; b.disabled = true; $("nFU").innerHTML = `<span class="spin"></span> Rewriting`;
+    try { const f = await writeFollowups(fb); pushFU(f.followups, "Rewrite", fb, f.review); renderCopy(); touch(); }
+    catch (e) { $("nFU").innerHTML = `<span class="err">${esc(errText(e))}</span>`; b.disabled = false; }
+  };
+}
+function persHtml(x) {
+  const used = [...new Set([...String(x.email1 || "").matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map(m => m[1].trim()))];
+  const bad = badMerge(x.email1 + " " + (x.subject || ""));
+  return `<div class="pers">${bad.length ? `<span class="chip bad">not allowed</span> ${bad.map(b => `<code>{{${esc(b)}}}</code>`).join(" ")}: only {{first_name}}, {{company_name}}, {{title}} and {{city}} are filled per lead. Remove it or rewrite.<br>` : ""}Static copy: every lead gets these words${used.length ? `, with ${used.map(u => `<code>{{${esc(u)}}}</code>`).join(" ")} filled in` : ""}. Nothing is researched or written per lead.</div>`;
+}
+function bindVariant(v, k) {
+  const root = $("copyPanel");
+  root.querySelectorAll(`[data-k="${k}"][data-v]`).forEach(b => b.onclick = () => { v.current = +b.dataset.v; renderCopy(); touch(); });
+  root.querySelectorAll(`[data-k="${k}"][data-subj]`).forEach(b => b.onclick = () => {
+    const x = v.versions[v.current], i = +b.dataset.subj, alts = [...x.subject_alts], pick = alts[i]; alts[i] = x.subject;
+    v.versions[v.current] = { ...x, subject: pick, subject_alts: alts }; renderCopy(); touch();
+  });
+  root.querySelectorAll(`[data-act][data-k="${k}"]`).forEach(b => b.onclick = () => iterate(v, k, b.dataset.act === "opts" ? 3 : 1));
+  let t;
+  root.querySelectorAll(`[id^="e${k}-"]`).forEach(inp => inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => editVariant(v, k), 600); }));
+}
+function alert0(k, e) { const n = $("n" + k); if (n) n.innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+function editVariant(v, k) {
+  const x = v.versions[v.current]; if (!x) return;
+  const nv = { ...x, subject: $(`e${k}-subject`).value, email1: $(`e${k}-email1`).value };
+  if (x.by === "Your edit") v.versions[v.current] = { ...nv, at: Date.now() };
+  else { v.versions.push({ ...nv, by: "Your edit", note: "edited v" + (v.current + 1), at: Date.now() }); v.current = v.versions.length - 1; }
+  $(`q${k}-1`).innerHTML = meter(qa(nv.email1, nv.subject, LIMIT[lenOf(v)], true));
+  const vs = $("copyPanel").querySelectorAll(".versions")[k];  // redraw only this variant's version bar, so typing keeps focus
+  if (vs) {
+    vs.innerHTML = v.versions.map((y, i) => `<button class="vbtn" data-k="${k}" data-v="${i}" aria-pressed="${i === v.current}">v${i + 1}</button>`).join("") + `<span class="vnote">Your edit</span>`;
+    vs.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { v.current = +b.dataset.v; renderCopy(); touch(); });
+  }
+  touch();
+}
+async function iterate(v, k, n) {
+  const fb = $("fb" + k).value.trim(), target = "Email 1", x = v.versions[v.current], note = $("n" + k);
+  note.innerHTML = `<span class="spin"></span> ${n > 1 ? "Writing 3 options" : "Rewriting"}`;
+  try {
+    await getRules();
+    if (n > 1) {
+      const arr = await sample.json(copyPrompt(v, fb || `Three different takes on the ${v.tag} Email 1, same shape`, x, "Email 1", 3), { cache: false });
+      const list = (Array.isArray(arr) ? arr : []).filter(y => y.email1);
+      $("o" + k).innerHTML = list.map((y, i) => `<div class="opt"><div class="small">${esc(y.subject)}${y.why ? " · " + esc(y.why) : ""}</div>${esc(y.email1)}<div class="row" style="margin-top:6px"><button class="btn" data-o="${i}">Use this</button></div></div>`).join("");
+      $("o" + k).querySelectorAll("[data-o]").forEach(b => b.onclick = () => { const y = list[+b.dataset.o]; v.versions.push({ ...x, subject: y.subject || x.subject, email1: y.email1, review: null, by: "Option", note: (fb ? fb + ". " : "") + (y.why || ""), at: Date.now() }); v.current = v.versions.length - 1; renderCopy(); touch(); });
+      note.textContent = "";
+    } else {
+      const must = fb ? [...(v.feedback || []).filter(f => f !== fb), fb] : (v.feedback || []);
+      note.innerHTML = `<span class="spin"></span> Rewriting${fb ? " with your comments" : ""}, then checking each comment is applied`;
+      const nv = await writeCopy(v, fb || "Make it tighter and more likely to get a reply", x, target, false, must.length ? must : null);
+      v.versions.push({ ...nv, by: "Rewrite", note: fb || nv.note, at: Date.now() }); v.current = v.versions.length - 1;
+      if (fb) v.feedback = [...(v.feedback || []).filter(f => f !== fb), fb].slice(-10);
+      v.rwStatus = rwLine(fb, nv.fbCheck);
+      if ($("fb" + k)) $("fb" + k).value = "";
+      renderCopy(); touch();
+      await afterRewrite([v]);
+    }
+  } catch (e) { ($("n" + k) || note).innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+}
+function rwLine(fb, chk) {
+  const head = fb ? `<span class="ok">✓</span> Rewritten based on your comments: "${esc(fb)}"` : `<span class="ok">✓</span> Rewritten`;
+  if (!chk) return head;
+  if (chk.error) return head + ` (couldn't double check the comments: ${esc(chk.error)})`;
+  return head + (chk.fixed?.length ? ` (checked: the first draft missed ${chk.fixed.length}, now fixed)` : " (checked: every comment applied)");
+}
+/* After a rewrite: the lead examples are refilled with the new copy (instant, no AI). */
+async function afterRewrite(vs) {
+  const head = v => (v.rwStatus || "").split(" · ")[0];
+  const leads = (S.leads || []).filter(l => (S.tests || []).some(t => t.lead === l));
+  if (!leads.length) { vs.forEach(v => { v.rwStatus = head(v); }); touch(); return; }
+  try { await fillTests(leads); vs.forEach(v => { v.rwStatus = head(v) + ` · ${leads.length} lead example${leads.length === 1 ? "" : "s"} refilled`; }); }
+  catch (e) { vs.forEach(v => { v.rwStatus = head(v) + ` · lead examples: ${esc(errText(e))}`; }); }
+  renderCopy(); renderTests(); touch();
+}
+
+/* ---------- chat: talk to Claude about the copy; it can change it ---------- */
+function renderChat() {
+  const el = $("chatPanel");
+  if (!S.variants.some(v => v.versions.length)) { el.hidden = true; return; }
+  el.hidden = false;
+  const log = (S.chat || []).map(m => `<div class="msg ${m.role === "user" ? "me" : "ai"}">${esc(m.content)}${m.applied ? `<span class="applied">${esc(m.applied)}</span>` : ""}</div>`).join("");
+  el.innerHTML = `<h2><span class="step">6</span>Chat about the copy</h2>
+    <div class="note" style="margin-bottom:10px">Tell Claude what's right and what's wrong. When you ask for a change, it updates the copy as a new version.</div>
+    <div class="chatlog" id="chatlog">${log || `<div class="note">e.g. "The short one is great. In the medium, drop the second sentence and use the Black Hat proof instead."</div>`}</div>
+    <textarea id="chatIn" rows="3" placeholder="Write a message (Ctrl+Enter to send)"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="chatSend">Send</button><button class="btn ghost" id="chatClear">Clear chat</button><span class="note" id="chatNote"></span></div>`;
+  const lg = $("chatlog"); lg.scrollTop = lg.scrollHeight;
+  $("chatSend").onclick = sendChat;
+  $("chatIn").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendChat(); });
+  $("chatClear").onclick = () => { S.chat = []; renderChat(); touch(); };
+}
+async function sendChat() {
+  const text = $("chatIn").value.trim(); if (!text || !sample) return;
+  S.chat = (S.chat || []).concat({ role: "user", content: text }).slice(-30);
+  renderChat();
+  const note = $("chatNote"); note.innerHTML = `<span class="spin"></span> Thinking`; $("chatSend").disabled = true;
+  await getRules();
+  const cur = { emails: S.variants.map(v => { const x = v.versions[v.current] || {}; return { tag: v.tag, subject: x.subject, subject_alts: x.subject_alts, email1: x.email1 }; }), followups_shared_by_all_three: curFU() };
+  const sys = `You are Cymate's copy editor, in a chat with the CSM about this campaign's cold email copy. Answer briefly and plainly. When the CSM asks for a change, make it and return the changed variant(s); when they only comment or ask, just answer. Keep each Email 1 in its shape (Short A: pain, what it costs, outcome; Short B: pain and outcome in one line; both open with THEIR pain right after the greeting) and length (Short A and B under 80 words). ${fuN() === 1 ? "The one follow up is" : "The two follow ups are"} shared by both. ${MERGE_RULE} Keep it casual and conversational: the read-aloud test, no jargon, no dashes, lowercase subjects, at least 3 subject lines. Use only facts in the brief. Never name a framework. Keep Wesley's rules: each Email 1 keeps its own problem in a "Not sure if [problem] is an issue / a problem / a hassle" line (Short A and Short B each test a different problem), one pain stated as the result they're missing, then the outcome, then what the client does in one to five words (never a list of services or how it works), and customer names only if almost anyone knows them. ${CORE_RULE}
+
+CLIENT PREFERENCES (always follow):
+${prefsText()}
+
+CYMATE WRITING RULES:
+${(rules || FALLBACK_RULES).slice(0, 8000)}
+
+CLIENT: ${S.client}
+CAMPAIGN BRIEF:
+${S.plan?.brief || S.ask}
+
+CURRENT COPY (JSON):
+${JSON.stringify(cur).slice(0, 20000)}
+
+Reply with only JSON: {"reply": "<your answer to the CSM>", "updates": [{"tag": "<SHORT A|SHORT B>", "subject": "...", "subject_alts": ["...", "..."], "email1": "..."}], "followups": null or ${fuJson()}}. "updates" holds only Email 1s you changed, each complete; use [] when nothing changes. "followups" is null unless you changed the shared follow ups.`;
+  const turns = [{ role: "user", content: sys }, { role: "assistant", content: "Understood. What would you like to change?" }].concat(S.chat.slice(-12).map(m => ({ role: m.role, content: m.content })));
+  try {
+    const r = await sample.json(turns, { cache: false });
+    const changed = [];
+    for (const u of (Array.isArray(r.updates) ? r.updates : [])) {
+      const v = S.variants.find(x => x.tag === String(u.tag || "").toUpperCase()); if (!v || !u.email1) continue;
+      const x = v.versions[v.current] || {};
+      v.versions.push({ ...x, subject: u.subject || x.subject, subject_alts: u.subject_alts?.length ? u.subject_alts : x.subject_alts, email1: u.email1, review: null, by: "Chat", note: text.slice(0, 120), at: Date.now() });
+      v.current = v.versions.length - 1; changed.push(v.tag);
+    }
+    if (Array.isArray(r.followups) && r.followups.some(f => f && f.body)) { pushFU(r.followups.filter(f => f && f.body).slice(0, fuN()), "Chat", text.slice(0, 120)); changed.push("the follow ups"); }
+    S.chat.push({ role: "assistant", content: r.reply || (changed.length ? "Done." : "OK."), applied: changed.length ? `Updated ${changed.join(" and ")} as a new version` : "" });
+    renderCopy(); renderChat(); touch();
+  } catch (e) {
+    renderChat(); $("chatIn").value = text;
+    $("chatNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`;
+    S.chat.pop();
+  }
+}
+
+/* ---------- the copy on real leads: static copy, merge fields filled (no AI, no credits) ---------- */
+function renderTests() {
+  const el = $("testPanel");
+  if (!S.plan || !S.variants.some(v => v.versions.length)) { el.hidden = true; return; }
+  el.hidden = false;
+  const L = S.leads || [];
+  const leadRows = L.length ? `<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Name</th><th>Title</th><th>Company</th><th>City</th><th>Email</th></tr></thead><tbody>${L.map(l => `<tr><td>${esc(l.first)} ${esc(l.last || "")}</td><td>${esc(l.title || "")}</td><td>${esc(l.company || "")}</td><td>${esc(((l.location || "").split(",")[0]) || "")}</td><td>${esc(l.email || "")}</td></tr>`).join("")}</tbody></table></div>` : "";
+  const byLead = L.map(l => {
+    const ts = (S.tests || []).filter(t => t.lead.email === l.email);
+    if (!ts.length) return "";
+    return `<div class="test"><div class="row"><b>${esc(l.first)} ${esc(l.last || "")}</b> <span class="note">${esc(l.title || "")} @ ${esc(l.company || "")} · ${esc(l.email || "")}</span></div>
+      ${ts.map(t => {
+        const tagc = `<span class="len len-${/MEDIUM/.test(t.tag || "") ? "medium" : "short"}">${esc(t.tag)}</span>`;
+        if (t.status === "running") return `<div style="margin-top:8px">${tagc} <span class="note"><span class="spin"></span> filling in</span></div>`;
+        if (t.status === "error") return `<div style="margin-top:8px">${tagc} <span class="err">${esc(t.error)}</span></div>`;
+        return `<div style="margin-top:10px"><div class="row">${tagc}${(t.r.hard_fails || []).map(x => `<span class="chip bad">${esc(x)}</span>`).join("")}${(t.r.flags || []).map(x => `<span class="chip warn">${esc(x)}</span>`).join("")}</div>
+          <div class="note">Subject: ${esc(t.r.subject)}</div><pre>${esc(t.r.body)}</pre></div>`; }).join("")}</div>`;
+  }).join("");
+  el.innerHTML = `<h2><span class="step">4</span>The copy on 3 real leads</h2>
+    <div class="note">The approved emails exactly as these leads will get them: the same words for everyone, with {{first_name}}, {{company_name}}, {{title}} and {{city}} filled in. Nothing is researched or written per lead. ${S.source ? "Leads come from the approved search (no credits)." : "Finds 3 people in AI Ark who match this campaign's ICP (one per company, verified emails, about 5 AI Ark credits)."}</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="runTest" ${bridgeOk === false ? "disabled" : ""}>${L.length ? "Try 3 new leads" : "Show the copy on 3 leads"}</button>
+      ${L.length ? `<button class="btn ghost" id="refillTest">Refill with the current copy</button>` : ""}
+      <span class="note" id="testNote"></span></div>
+    ${leadRows}<div class="tests">${byLead}</div>`;
+  $("runTest").onclick = () => runTest();
+  if ($("refillTest")) $("refillTest").onclick = async () => { try { await fillTests(S.leads); } catch (e) { $("testNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; } renderTests(); touch(); };
+}
+/* Fill the current copy in for these leads (server side, lib/merge.py: the same fill the per-lead email job uses). */
+async function fillTests(leads) {
+  const r = await bridge("preview_leads", { leads, variants: S.variants.map(v => { const x = v.versions[v.current] || {}; return { tag: v.tag, subject: x.subject, email1: x.email1 }; }) });
+  S.tests = [];
+  for (const lead of leads) {
+    const res = (r.results || {})[lead.email || lead.company || lead.first || "lead"] || {};
+    S.variants.forEach(v => S.tests.push(res[v.tag] ? { tag: v.tag, lead, status: "done", r: res[v.tag] } : { tag: v.tag, lead, status: "error", error: "Nothing came back for this one." }));
+  }
+}
+async function runTest(pre) {
+  const note = $("testNote"), btn = $("runTest");
+  if (stale()) { if (note) note.innerHTML = `<span class="err">This copy was built with older rules. Click Build the copy again first.</span>`; return; }
+  if (btn) btn.disabled = true;
+  try {
+    let F;
+    if (S.source?.leads?.length) F = pickLeads(3);
+    else {
+      if (note) note.innerHTML = `<span class="spin"></span> Finding 3 leads in AI Ark`;
+      F = pre && typeof pre.then === "function" ? await pre : await bridge("find_leads", { spec: S.plan?.lead_search || {}, n: 3, exclude_domains: (S.leads || []).map(l => l.domain).filter(Boolean) });
+    }
+    if (!F.leads?.length) { if ($("testNote")) $("testNote").textContent = F.message || "No leads found"; return; }
+    S.leads = F.leads;
+    await fillTests(F.leads);
+    renderTests(); touch();
+    if ($("testNote")) $("testNote").textContent = `${F.aiark_credits || 0} AI Ark credits${F.relaxed?.length ? ` (relaxed: ${F.relaxed.join(", ")})` : ""}. Filling the copy costs nothing.`;
+  } catch (e) { if ($("testNote")) $("testNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+  finally { if ($("runTest")) $("runTest").disabled = false; }
+}
+
+/* ---------- client review: Google Doc out, client comments in ---------- */
+/* ---------- the client doc, in Cymate's copy submission format ----------
+   Campaign overview (scenarios = the problems tested, desired outcomes = the fixes), subject lines,
+   each variation written out on one real lead (merge fields filled), then the two follow ups. */
+const H = x => esc(x).replace(/\n/g, "<br>");
+/* One sample lead for the whole doc (like the submission docs): the lead with the most finished emails and the fewest fallbacks. */
+function sampleLead() {
+  const done = (S.tests || []).filter(t => t.status === "done" && t.r && t.r.body);
+  const score = e => { const ts = done.filter(t => t.lead.email === e); return ts.length * 10 - ts.reduce((a, t) => a + (t.r.flags || []).length, 0) * 4; };
+  const emails = [...new Set(done.map(t => t.lead.email))].sort((x, y) => score(y) - score(x));
+  return emails[0] || null;
+}
+function sampleFor(v) {
+  const e = sampleLead(), done = (S.tests || []).filter(t => t.tag === v.tag && t.status === "done" && t.r && t.r.body);
+  return done.find(t => t.lead.email === e) || done[0] || null;
+}
+/* The emails as one real prospect would get them: one AI Ark lead, each variation with its merge fields filled,
+   and the follow ups the same way. No merge fields for the client to puzzle over. */
+const WORDS = ["one", "two", "three", "four", "five"];
+function fillLead(text, lead) {
+  return String(text || "").replace(/\{\{\s*first_name\s*\}\}/gi, lead.first || "there").replace(/\{\{\s*company_name\s*\}\}/gi, lead.company || "your company")
+    .replace(/\{\{\s*last_name\s*\}\}/gi, lead.last || "").replace(/\{\{\s*(job_)?title\s*\}\}/gi, lead.title || "your role")
+    .replace(/\{\{\s*city\s*\}\}/gi, ((lead.location || "").split(",")[0] || "").trim() || "your area");
+}
+function copyAllText() {
+  const ex = S.variants.map(v => sampleFor(v)), lead = ex.find(Boolean)?.lead;
+  if (!lead) return "(No real prospect examples yet: run The copy on 3 real leads and copy again to get the emails as a prospect would read them.)\n\n"
+    + S.variants.map((v, k) => { const x = v.versions[v.current]; return `Variant ${WORDS[k] || k + 1}\nSubject: ${x.subject}\n\n${x.email1}`; }).join("\n\n==========\n\n")
+    + curFU().map((f, i) => `\n\n========== Follow up ${i + 1} (day +${f.delay_days}, same for both)\n${f.body}`).join("");
+  const who = `${lead.first} ${lead.last || ""}`.replace(/\s+$/, "") + (lead.title ? `, ${lead.title}` : "") + (lead.company ? ` at ${lead.company}` : "");
+  return `Example prospect: ${who}\n\n` + S.variants.map((v, k) => {
+    const t = ex[k], x = v.versions[v.current] || {};
+    const subj = t?.r?.subject || x.subject, body = t ? t.r.body : fillLead(x.email1, lead);
+    return `Variant ${WORDS[k] || k + 1}${t && t.lead.email !== lead.email ? ` (written for ${t.lead.first} at ${t.lead.company})` : ""}\nSubject: ${subj}\n\n${String(body).trim()}`;
+  }).join("\n\n==========\n\n")
+    + curFU().map((f, i) => `\n\n========== Follow up ${i + 1} (day +${f.delay_days}, same for both)\n${fillLead(f.body, lead)}`).join("");
+}
+function docTitle() {
+  const n = (S.doc?.drafts || 0) + (S.doc ? 0 : 1);
+  return `Copy_${S.client}_Draft#${n}_${new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }).replace(" ", "")}`;
+}
+function bodyHtml(body, boldPersonal) {
+  const b = String(body || "").replace(/\n*\s*\{\{sender_first_name\}\}\s*$/, "").trim();
+  const paras = b.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  return paras.map((p, i) => {
+    if (!boldPersonal) return `<p>${H(p)}</p>`;
+    const parts = p.split(/(?<=[.?!])\s+/);
+    return "<p>" + parts.map(x => !/^(hey|hi|hello)\b[^,]*,?\s*$/i.test(x) && /\b(since|looks like|seems like|saw (that )?(you|your))\b/i.test(x) ? `<b>${H(x)}</b>` : H(x)).join(" ") + "</p>";
+  }).join("") + "<p>%signature%</p>";
+}
+function docHtml() {
+  const P = S.plan || {}, probs = (P.problems || []).filter(x => x && x.problem);
+  const titles = (P.lead_search?.titles?.include || []).join(", ");
+  const cap = t => String(t || "").replace(/^./, c => c.toUpperCase());
+  const short = String(S.client || "").replace(/[.,]?\s*(inc|llc|ltd|corp|co)\.?$/i, "").replace(/\s+technology$/i, "").trim();
+  const scrub = t => String(t || "").replace(/^./, c => c.toUpperCase()).replace(/([.?!]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+  let h = `<h2>${H(P.campaign_title || `${short} cold email campaign`)}</h2>`;
+  h += `<p>${H(P.angle || "")}${P.offer ? " Every email ends on the same easy next step: " + H(P.offer.replace(/\.$/, "").replace(/^./, c => c.toLowerCase()).split(/\.\s/)[0]) + "." : ""}</p>`;
+  if (probs.length) {
+    h += `<p><b>Scenarios</b> (each email tests one)</p><ul>` + probs.map((x, i) => `<li><b>${H(cap(x.problem))}</b> (${H(S.variants[i]?.tag || "")})${x.scenario || x.why_real ? ": " + H(scrub(x.scenario || x.why_real)) : ""}</li>`).join("") + "</ul>";
+    const outs = probs.filter(x => x.outcome || x.fix);
+    if (outs.length) h += `<p><b>Desired outcomes</b></p><ul>` + outs.map(x => `<li>${H(cap(x.outcome || x.fix))}</li>`).join("") + "</ul>";
+  }
+  const subs = [...new Set(S.variants.flatMap(v => { const x = v.versions[v.current] || {}; return [x.subject, ...(x.subject_alts || [])]; }).filter(Boolean))].slice(0, 6);
+  h += `<h1>Initial Email</h1><p><b>Subject lines:</b></p><ul>${subs.map(x => `<li>${H(x)}</li>`).join("")}</ul>`;
+  S.variants.forEach((v, k) => {
+    const x = v.versions[v.current] || {}, t = sampleFor(v), pr = probFor(v);
+    const ex = t ? ` - Example #1 (${H(t.lead.company || "")})` : "";
+    h += `<h3>Variant ${WORDS[k] || k + 1}${ex}</h3>`;
+    if (pr) h += `<p><i>Tests the problem: ${H(pr.problem)}</i></p>`;
+    h += `<p>{{Email_Copy}} for: ${H(titles || "the campaign's titles")}</p>`;
+    h += t ? `<p><i>As ${H(`${t.lead.first} ${t.lead.last || ""}, ${t.lead.title || ""} at ${t.lead.company || ""}`)} gets it. Every lead gets the same words with their name and company filled in.</i></p>` + bodyHtml(t.r.body, false)
+           : `<p><i>No real lead example yet (run "The copy on 3 real leads"). The template:</i></p>` + bodyHtml(x.email1, false);
+  });
+  const lead = S.variants.map(v => sampleFor(v)).find(Boolean)?.lead;
+  curFU().forEach((f, i) => {
+    const body0 = /^\s*(hey|hi|hello)\b/i.test(f.body) ? f.body : `Hi {{first_name}},\n\n${f.body}`;
+    h += `<h1>Follow Up #${i + 1}</h1>` + bodyHtml(lead ? fillLead(body0, lead) : body0, false);
+  });
+  return `<html><body>${h}</body></html>`;
+}
+function docText() {
+  return S.variants.map(v => { const x = v.versions[v.current] || {};
+    return `${v.tag}${probFor(v) ? ` (tests the problem: ${probFor(v).problem})` : ""}\nSubject: ${x.subject}\nOther subject lines: ${(x.subject_alts || []).join(" | ")}\n\n${x.email1}\n`; }).join("\n\n")
+    + "\n\nFOLLOW UPS (the same after both)\n\n" + curFU().map((f, i) => `Follow up ${i + 1} (day +${f.delay_days})\n${f.body}`).join("\n\n")
+    + ((S.leads || []).length ? "\n\nEXAMPLES ON REAL LEADS\n\n" + (S.tests || []).filter(t => t.status === "done").map(t => `${t.tag} for ${t.lead.first} ${t.lead.last || ""}, ${t.lead.title || ""} at ${t.lead.company}\nSubject: ${t.r.subject}\n${t.r.body}`).join("\n\n") : "");
+}
+function renderReview() {
+  const el = $("reviewPanel");
+  if (!S.variants.length || !S.variants.every(v => v.versions.length)) { el.hidden = true; return; }
+  el.hidden = false;
+  const d = S.doc, F = S.final;
+  el.innerHTML = `<h2><span class="step">5</span>Send for revision</h2>
+    <ol class="rvsteps">
+      <li><b>Copy the copy and send it for revision.</b>
+        <div class="row" style="margin-top:6px"><button class="btn primary" id="mdCopy" title="The two emails as one real prospect gets them">Copy as Markdown</button>
+          <button class="btn" id="docCopy" title="Headings and bold, ready to paste into a Google Doc">Copy as formatted doc</button><span class="note" id="docNote"></span></div></li>
+      <li><b>Once it's approved, send the approved copy back here.</b> <span class="note">It becomes the copy here word for word, and the lead examples are refilled with it.</span>
+        ${F ? `<div class="note" style="margin-top:6px"><span class="ok">✓</span> Approved copy from <b>${esc(F.source)}</b>, ${new Date(F.at).toLocaleString()}${F.by ? ` by ${esc(F.by)}` : ""}. ${esc(F.summary || "")}${F.agents ? " " + F.agents : ""}</div>` : ""}
+        <textarea id="finText" rows="6" data-nolinks placeholder="Paste the approved copy (the Markdown, edited)" style="margin-top:6px;width:100%"></textarea>
+        <div class="row" style="margin-top:6px"><button class="btn primary" id="finUse">Use the approved copy</button><span class="note" id="finNote"></span></div>
+        <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Or a Word doc, a PDF or a Google Doc link</summary>
+          <div class="row" style="margin-top:6px;align-items:stretch"><input type="text" id="finUrl" data-nolinks placeholder="Google Doc link (anyone with the link can view)" style="flex:1"><button class="btn" id="finRead">Read it</button></div>
+          <div class="drop" id="finDrop" tabindex="0" role="button" aria-label="Upload the approved copy" style="margin-top:6px">Drop the Word doc or PDF here, or click to choose</div>
+          <input type="file" id="finFile" accept=".pdf,.docx,application/pdf" hidden></details></li>
+    </ol>
+    <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Let the app make and share a Google Doc, and read the client's comments</summary>
+      ${d ? `<div style="margin-top:8px">Doc: <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title || "Open the doc")}</a> <span class="note">sent ${new Date(d.at).toLocaleString()}${d.pulled ? " · comments pulled " + new Date(d.pulled).toLocaleString() : ""}</span></div>` : ""}
+      <label for="docShare">Share with (client emails, comma separated, optional)</label>
+      <input id="docShare" type="text" value="${esc((d && d.share) || "")}" placeholder="client@company.com" data-nolinks>
+      <div class="row" style="margin-top:8px"><button class="btn" id="docSend">${d ? "Update the doc with the current copy" : "Make the Google Doc"}</button>
+        ${d ? `<button class="btn" id="docPull">Pull client comments</button>` : ""}</div>
+      <div id="docOut"></div></details>`;
+  $("finUse").onclick = async () => {
+    const t = $("finText").value.trim(); if (!t) { $("finText").focus(); $("finNote").textContent = "Paste the approved copy first."; return; }
+    $("finUse").disabled = true;
+    try { await applyFinal(t, "the pasted approved copy"); } catch (e) { if ($("finNote")) $("finNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+    if ($("finUse")) $("finUse").disabled = false;
+  };
+  $("docSend").onclick = sendDoc;
+  $("docCopy").onclick = async () => {
+    const html = docHtml(), tmp = document.createElement("div"); tmp.innerHTML = html;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([tmp.innerText], { type: "text/plain" }) })]);
+      $("docNote").textContent = `Copied. Paste it into a Google Doc named ${docTitle()} and send it for revision.`;
+    } catch (e) { $("docNote").innerHTML = `<span class="err">Copy blocked by the browser: ${esc(errText(e))}</span>`; }
+  };
+  $("mdCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(copyAllText()); $("docNote").textContent = "Copied as Markdown. Send it for revision; when it's approved, paste it back below."; }
+    catch (e) { $("docNote").innerHTML = `<span class="err">Copy blocked by the browser: ${esc(errText(e))}</span>`; }
+  };
+  if ($("docPull")) $("docPull").onclick = pullComments;
+  $("finRead").onclick = async () => {
+    const u = $("finUrl").value.trim(); if (!u) { $("finUrl").focus(); return; }
+    $("finRead").disabled = true; $("finNote").innerHTML = `<span class="spin"></span> Reading the doc`;
+    try {
+      const p = (await readApi({ action: "links", urls: [/^https?:/i.test(u) ? u : "https://" + u], fresh: true })).pages[0];
+      if (p.error) throw new Error(p.error);
+      await applyFinal(p.text, p.title || "the Google Doc");
+    } catch (e) { $("finNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+    if ($("finRead")) $("finRead").disabled = false;
+  };
+  const dz = $("finDrop");
+  dz.onclick = () => $("finFile").click();
+  dz.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("finFile").click(); } };
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("on"); };
+  dz.ondragleave = () => dz.classList.remove("on");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("on"); if (e.dataTransfer.files[0]) finFile(e.dataTransfer.files[0]); };
+  $("finFile").onchange = () => { if ($("finFile").files[0]) finFile($("finFile").files[0]); $("finFile").value = ""; };
+}
+async function readApi(body) {
+  const r = await fetch("/api/read", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() }, body: JSON.stringify(body) });
+  let js = {}; try { js = await r.json(); } catch {}
+  if (!r.ok) throw new Error(js.error || "Couldn't read it (" + r.status + ")");
+  return js;
+}
+async function finFile(f) {
+  if (!/\.(pdf|docx)$/i.test(f.name)) { $("finNote").innerHTML = `<span class="err">${esc(f.name)} isn't a Word doc or a PDF.</span>`; return; }
+  if (f.size > 4_000_000) { $("finNote").innerHTML = `<span class="err">${esc(f.name)} is over 4 MB.</span>`; return; }
+  $("finNote").innerHTML = `<span class="spin"></span> Reading ${esc(f.name)}`;
+  try {
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    const js = await readApi({ action: "file", name: f.name, data });
+    await applyFinal(js.text, f.name);
+  } catch (e) { $("finNote").innerHTML = `<span class="err">${esc(errText(e))}</span>`; }
+}
+/* The approved final copy -> the copy here (word for word), then the lead examples are refilled. */
+async function applyFinal(text, source) {
+  if (!String(text || "").trim()) throw new Error("The document is empty, or it couldn't be read. Share it as anyone with the link can view, or upload the Word doc.");
+  const note = $("finNote");
+  note.innerHTML = `<span class="spin"></span> Matching the final copy to the two emails and the follow ups`;
+  const cur = { emails: S.variants.map(v => { const x = v.versions[v.current] || {}; return { tag: v.tag, subject: x.subject, email1: x.email1 }; }), followups: curFU() };
+  const out = await sample.json(`This is the FINAL cold email copy, approved after revision. Put it into the campaign exactly as written.
+
+Map the document onto the campaign's two Email 1 variations and the shared follow ups. Use the document's words exactly: never rewrite, improve or shorten them. Fix only obvious paste damage (broken lines, a stray bullet). If the document shows the emails written for one real prospect (their name and company filled in), turn the per-prospect parts back into the merge fields the current copy uses (only {{first_name}}, {{company_name}}, {{title}}, {{city}}) and keep everything else word for word. Match each document email to a variation by its order (Variant one, two, three) or its label (Short A and Short B) or, if unlabeled, by which current email it is closest to. Leave out anything the document doesn't have.
+
+CURRENT COPY (JSON):
+${JSON.stringify(cur).slice(0, 14000)}
+
+FINAL DOCUMENT:
+${String(text).slice(0, 30000)}
+
+Reply with only JSON: {"summary": "<one line: what is different from the current copy>", "updates": [{"tag": "SHORT A|SHORT B", "subject": "...", "email1": "..."}], "followups": null or [{"delay_days": 3, "body": "..."}], "not_found": ["anything the current campaign has that the document doesn't"]}`, { cache: false, modelTier: "mech" });
+  const changed = [];
+  for (const u of (Array.isArray(out.updates) ? out.updates : [])) {
+    const v = S.variants.find(x => x.tag === String(u.tag || "").toUpperCase()); if (!v || !u.email1) continue;
+    const x = v.versions[v.current] || {};
+    v.versions.push({ ...x, subject: u.subject || x.subject, email1: u.email1, review: null, by: "Final (approved)", note: `From ${source}`, at: Date.now() });
+    v.current = v.versions.length - 1; changed.push(v.tag);
+  }
+  if (Array.isArray(out.followups) && out.followups.some(f => f && f.body)) {
+    const old = curFU();
+    pushFU(out.followups.filter(f => f && f.body).slice(0, 3).map((f, i) => ({ delay_days: f.delay_days || old[i]?.delay_days || 3, body: f.body })), "Final (approved)", `From ${source}`);
+    changed.push("the follow ups");
+  }
+  if (!changed.length) throw new Error("Couldn't find the emails in that document. Check it's the final copy doc.");
+  S.final = { source, at: Date.now(), by: (() => { try { return localStorage.getItem("gtm:who") || ""; } catch { return ""; } })(), summary: out.summary || "", changed };
+  renderAll(); touch();
+  const n2 = () => $("finNote") || { set innerHTML(v) {} };
+  let refill = "";
+  if ((S.leads || []).length) { try { await fillTests(S.leads); refill = "Lead examples refilled."; } catch (e) { refill = `Lead examples didn't refill: ${errText(e)}.`; } }
+  S.final.agents = refill;
+  renderAll(); touch();
+  n2().innerHTML = `<span class="ok">✓</span> ${esc(out.summary || "Final copy in.")} ${esc(refill)}${(out.not_found || []).length ? ` <span class="warn">Not in the document: ${esc(out.not_found.join("; "))}</span>` : ""}`;
+}
+async function gdoc(action, body) {
+  const r = await fetch("/api/gdoc", { method: "POST", headers: { "Content-Type": "application/json", "x-gtm-key": (() => { try { return localStorage.getItem("gtm:key") || ""; } catch { return ""; } })() }, body: JSON.stringify({ action, ...body }) });
+  let js = {}; try { js = await r.json(); } catch {}
+  if (!r.ok) throw { code: "tool_error", message: js.error || "Google Docs error " + r.status };
+  return js;
+}
+async function sendDoc() {
+  const note = $("docNote"); $("docSend").disabled = true; note.innerHTML = `<span class="spin"></span> Writing the doc`;
+  const share = $("docShare").value.split(",").map(s => s.trim()).filter(s => /@/.test(s));
+  try {
+    const title = docTitle();
+    const r = S.doc ? await gdoc("update", { doc_id: S.doc.id, html: docHtml(), text: docText() }) : await gdoc("create", { title, html: docHtml(), text: docText(), share });
+    S.doc = { ...(S.doc || {}), id: r.id, url: r.url, title: r.title || title, at: Date.now(), share: share.join(", "), drafts: (S.doc?.drafts || 0) + 1 };
+    renderReview(); touch(); $("docNote").textContent = "Doc ready";
+  } catch (e) { note.innerHTML = `<span class="err">${esc(errText(e))}</span>`; $("docSend").disabled = false; }
+}
+async function pullComments() {
+  const note = $("docNote"); $("docPull").disabled = true; note.innerHTML = `<span class="spin"></span> Reading comments`;
+  try {
+    const r = await gdoc("comments", { doc_id: S.doc.id });
+    const cs = (r.comments || []).filter(c => !c.resolved);
+    if (!cs.length) { note.textContent = "No open comments yet."; $("docPull").disabled = false; return; }
+    note.innerHTML = `<span class="spin"></span> Rewriting from ${cs.length} comment${cs.length === 1 ? "" : "s"}`;
+    await getRules();
+    const cur = { emails: S.variants.map(v => { const x = v.versions[v.current] || {}; return { tag: v.tag, subject: x.subject, subject_alts: x.subject_alts, email1: x.email1 }; }), followups_shared_by_all_three: curFU() };
+    const out = await sample.json(`The client left comments on their cold email copy in a Google Doc. Apply every comment to the copy, keeping each email's shape and length and the Cymate writing rules (casual, conversational, no jargon, no dashes). Then write down what the comments say about how this client wants their copy, as short reusable preferences for every future campaign (e.g. "never say 'leverage'", "always mention the 14 day trial"). Skip one-off edits that don't generalize.
+
+CYMATE WRITING RULES:
+${(rules || FALLBACK_RULES).slice(0, 8000)}
+EXISTING CLIENT PREFERENCES:
+${prefsText()}
+BRIEF: ${(S.plan?.brief || S.ask).slice(0, 4000)}
+
+COMMENTS (quoted text = what they commented on):
+${cs.map(c => `- on "${(c.quoted || "").slice(0, 300)}": ${c.content}${(c.replies || []).length ? " (replies: " + c.replies.join(" / ") + ")" : ""}`).join("\n")}
+
+CURRENT COPY (JSON):
+${JSON.stringify(cur).slice(0, 16000)}
+
+Reply with only JSON: {"summary": "<one line: what changed>", "new_preferences": ["..."], "updates": [{"tag": "<SHORT A|SHORT B>", "subject": "...", "subject_alts": ["..."], "email1": "..."}], "followups": null or ${fuJson()}}. "updates" holds only Email 1s that changed, each complete. "followups" is null unless the shared follow ups changed.`, { cache: false, modelTier: "complex" });
+    const changed = [];
+    for (const u of (Array.isArray(out.updates) ? out.updates : [])) {
+      const v = S.variants.find(x => x.tag === String(u.tag || "").toUpperCase()); if (!v || !u.email1) continue;
+      const x = v.versions[v.current] || {};
+      v.versions.push({ ...x, subject: u.subject || x.subject, subject_alts: u.subject_alts?.length ? u.subject_alts : x.subject_alts, email1: u.email1, review: null, by: "Client comments", note: out.summary || "", at: Date.now() });
+      v.current = v.versions.length - 1; changed.push(v.tag);
+    }
+    if (Array.isArray(out.followups) && out.followups.some(f => f && f.body)) { pushFU(out.followups.filter(f => f && f.body).slice(0, fuN()), "Client comments", out.summary || ""); changed.push("the follow ups"); }
+    const np = (out.new_preferences || []).filter(p => typeof p === "string" && p.trim() && !(S.prefs || []).includes(p));
+    S.prefs = (S.prefs || []).concat(np).slice(-40);
+    S.doc.pulled = Date.now();
+    renderAll(); touch();
+    $("docOut").innerHTML = `<div class="note" style="margin-top:8px">${esc(out.summary || "")}${changed.length ? ` Updated ${changed.join(", ")} as new versions.` : " No copy changes."}${np.length ? ` Saved ${np.length} new preference${np.length === 1 ? "" : "s"} for ${esc(S.client)}.` : ""} Use "Update the doc" to send the new copy back.</div>`;
+  } catch (e) { note.innerHTML = `<span class="err">${esc(errText(e))}</span>`; if ($("docPull")) $("docPull").disabled = false; }
+}
+
+boot();
+})();
+</script>
+</html>
